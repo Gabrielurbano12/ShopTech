@@ -1,4 +1,8 @@
 package com.br.ShopTech.dto;
 
-public class UserResponseDto {
+public record UserResponseDto(
+        Integer id, String name,
+        String email,
+        String telefone
+) {
 }

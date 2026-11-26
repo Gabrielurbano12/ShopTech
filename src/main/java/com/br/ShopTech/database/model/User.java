@@ -15,7 +15,6 @@ import java.time.LocalDateTime;
 @Table(name = "user")
 public class User {
 
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
@@ -27,7 +26,7 @@ public class User {
     private String email;
 
     @Column(nullable = false)
-    private String telephone;
+    private String telefone;
 
     @Builder.Default
     private boolean ativo = true;
