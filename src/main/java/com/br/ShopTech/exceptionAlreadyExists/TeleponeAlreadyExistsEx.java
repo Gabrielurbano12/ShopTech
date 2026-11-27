@@ -1,4 +1,4 @@
-package com.br.ShopTech.exception;
+package com.br.ShopTech.exceptionAlreadyExists;
 
 public class TeleponeAlreadyExistsEx extends Exception {
     public TeleponeAlreadyExistsEx(String message) {

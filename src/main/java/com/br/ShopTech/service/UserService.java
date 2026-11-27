@@ -3,15 +3,14 @@ package com.br.ShopTech.service;
 
 import com.br.ShopTech.database.model.User;
 import com.br.ShopTech.database.repository.IUserRepository;
-import com.br.ShopTech.dto.UserDto;
-import com.br.ShopTech.dto.UserResponseDto;
-import com.br.ShopTech.exception.EmailAlreadyExistsEx;
-import com.br.ShopTech.exception.TeleponeAlreadyExistsEx;
-import com.br.ShopTech.exception.UserNotFoundEx;
+import com.br.ShopTech.dtoRequest.UserRequestDto;
+import com.br.ShopTech.dtoResponse.UserResponseDto;
+import com.br.ShopTech.exceptionAlreadyExists.EmailAlreadyExistsEx;
+import com.br.ShopTech.exceptionAlreadyExists.TeleponeAlreadyExistsEx;
+import com.br.ShopTech.exceptionNotFound.UserNotFoundEx;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,9 +24,9 @@ public class UserService {
     private IUserRepository userRepository;
 
     @Transactional
-    public void updateUser(UserDto userDto, Integer userId) throws UserNotFoundEx, EmailAlreadyExistsEx, TeleponeAlreadyExistsEx {
+    public UserResponseDto updateUser(UserRequestDto userDto, Integer userId) throws UserNotFoundEx, EmailAlreadyExistsEx, TeleponeAlreadyExistsEx {
         // Verifica se o usuário existe antes de atualizá-lo.
-        User user = userRepository.findById(userId)
+        User user = userRepository.findByIdAndAtivoTrue(userId)
                 .orElseThrow(() -> new UserNotFoundEx("User not found"));
 
         // Verifica se o email ja esta cadastrado a um usuario
@@ -48,7 +47,7 @@ public class UserService {
         user.setTelefone(userDto.getTelefone());
 
         // salva as alteracoes do usuario
-        userRepository.save(user);
+        return new UserResponseDto(user.getId(),user.getName(),user.getEmail(), user.getTelefone());
 
     }
 
@@ -59,7 +58,7 @@ public class UserService {
         }
 
     // Metodo que retorna todos os usuarios ativos
-    public Page<UserResponseDto> findAllUsers(@PageableDefault(size = 10, sort = "name") Pageable pageable) {
+    public Page<UserResponseDto> findAllUsers(Pageable pageable) {
             return userRepository.findAllByAtivoTrue(pageable)
                 .map(this::toResponse);
         }
@@ -70,7 +69,7 @@ public class UserService {
                 .orElseThrow(() -> new UserNotFoundEx("User not found"));
         }
 
-    // Expõe as informações do usuario, sem senha
+    //Expõe as informações do usuario, sem senha
     private UserResponseDto toResponse(User user) {
         return new UserResponseDto(
                 user.getId(),

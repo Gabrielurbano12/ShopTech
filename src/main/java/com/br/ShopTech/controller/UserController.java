@@ -1,11 +1,11 @@
 package com.br.ShopTech.controller;
 
 
-import com.br.ShopTech.dto.UserDto;
-import com.br.ShopTech.dto.UserResponseDto;
-import com.br.ShopTech.exception.EmailAlreadyExistsEx;
-import com.br.ShopTech.exception.TeleponeAlreadyExistsEx;
-import com.br.ShopTech.exception.UserNotFoundEx;
+import com.br.ShopTech.dtoRequest.UserRequestDto;
+import com.br.ShopTech.dtoResponse.UserResponseDto;
+import com.br.ShopTech.exceptionAlreadyExists.EmailAlreadyExistsEx;
+import com.br.ShopTech.exceptionAlreadyExists.TeleponeAlreadyExistsEx;
+import com.br.ShopTech.exceptionNotFound.UserNotFoundEx;
 import com.br.ShopTech.service.UserService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -43,7 +43,7 @@ public class UserController {
     // altera as informacoes do proprio usuario
     @PutMapping("/{userId}")
     @ResponseStatus(HttpStatus.CREATED)
-    public void updateUser(@RequestBody @Valid UserDto  userDto, @PathVariable Integer userId) throws UserNotFoundEx, EmailAlreadyExistsEx, TeleponeAlreadyExistsEx {
+    public void updateUser(@RequestBody @Valid UserRequestDto userDto, @PathVariable Integer userId) throws UserNotFoundEx, EmailAlreadyExistsEx, TeleponeAlreadyExistsEx {
         userService.updateUser(userDto,userId);
     }
 

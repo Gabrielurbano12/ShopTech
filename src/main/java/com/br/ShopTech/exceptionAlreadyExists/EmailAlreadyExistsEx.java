@@ -1,4 +1,4 @@
-package com.br.ShopTech.exception;
+package com.br.ShopTech.exceptionAlreadyExists;
 
 public class EmailAlreadyExistsEx extends Exception {
     public EmailAlreadyExistsEx(String message) {

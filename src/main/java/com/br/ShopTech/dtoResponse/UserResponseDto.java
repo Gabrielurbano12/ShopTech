@@ -1,4 +1,4 @@
-package com.br.ShopTech.dto;
+package com.br.ShopTech.dtoResponse;
 
 public record UserResponseDto(
         Integer id, String name,

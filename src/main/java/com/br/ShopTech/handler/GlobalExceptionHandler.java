@@ -1,9 +1,9 @@
 package com.br.ShopTech.handler;
 
-import com.br.ShopTech.exception.EmailAlreadyExistsEx;
-import com.br.ShopTech.exception.ErrorResponse;
-import com.br.ShopTech.exception.TeleponeAlreadyExistsEx;
-import com.br.ShopTech.exception.UserNotFoundEx;
+import com.br.ShopTech.exceptionAlreadyExists.CategoryAlreadyExistsEx;
+import com.br.ShopTech.exceptionAlreadyExists.EmailAlreadyExistsEx;
+import com.br.ShopTech.exceptionAlreadyExists.TeleponeAlreadyExistsEx;
+import com.br.ShopTech.exceptionNotFound.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -32,6 +32,24 @@ public class GlobalExceptionHandler {
     }
     @ExceptionHandler(TeleponeAlreadyExistsEx.class)
     public ResponseEntity<ErrorResponse> handleTelefoneAlreadyExists(TeleponeAlreadyExistsEx ex) {
+        ErrorResponse response = ErrorResponse.builder()
+                .message(ex.getMessage())
+                .status(HttpStatus.CONFLICT.value())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+    @ExceptionHandler(CategoryAlreadyExistsEx.class)
+    public ResponseEntity<ErrorResponse> handleCategoriaAlreadyExists(CategoryAlreadyExistsEx ex) {
+        ErrorResponse response = ErrorResponse.builder()
+                .message(ex.getMessage())
+                .status(HttpStatus.CONFLICT.value())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+    @ExceptionHandler(CategoryNotFoundEx.class)
+    public ResponseEntity<ErrorResponse> handleCategoriaNotFound(CategoryNotFoundEx ex) {
         ErrorResponse response = ErrorResponse.builder()
                 .message(ex.getMessage())
                 .status(HttpStatus.NOT_FOUND.value())

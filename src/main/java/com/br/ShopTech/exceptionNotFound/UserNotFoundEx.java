@@ -1,4 +1,4 @@
-package com.br.ShopTech.exception;
+package com.br.ShopTech.exceptionNotFound;
 
 public class UserNotFoundEx extends Exception {
     public UserNotFoundEx(String message) {

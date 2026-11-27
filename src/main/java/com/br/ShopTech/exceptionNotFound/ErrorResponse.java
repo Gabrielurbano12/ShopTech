@@ -1,4 +1,4 @@
-package com.br.ShopTech.exception;
+package com.br.ShopTech.exceptionNotFound;
 
 
 import lombok.*;

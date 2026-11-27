@@ -1,4 +1,4 @@
-package com.br.ShopTech.dto;
+package com.br.ShopTech.dtoRequest;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -11,7 +11,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class UserDto {
+public class UserRequestDto {
 
     @NotBlank
     private String name;
