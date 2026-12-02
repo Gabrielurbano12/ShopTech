@@ -6,6 +6,7 @@ import com.br.ShopTech.database.repository.ICartRepository;
 import com.br.ShopTech.database.repository.IUserRepository;
 import com.br.ShopTech.dtoRequest.CartRequestDto;
 import com.br.ShopTech.dtoResponse.CartResponseDto;
+import com.br.ShopTech.exceptionAlreadyExists.CartAlreadyExistsEx;
 import com.br.ShopTech.exceptionNotFound.CartNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.UserNotFoundEx;
 import lombok.AllArgsConstructor;
@@ -24,12 +25,12 @@ public class CartService {
 
     // Criar carrinho
     @Transactional
-    public CartResponseDto createCart(CartRequestDto dto) throws UserNotFoundEx, BadRequestException {
+    public CartResponseDto createCart(CartRequestDto dto) throws UserNotFoundEx, CartAlreadyExistsEx {
         User user = userRepository.findByIdAndAtivoTrue(dto.getUserId())
                 .orElseThrow(() -> new UserNotFoundEx("User not found"));
 
         if(cartRepository.existsByUserIdAndAtivoTrue(user.getId())) {
-            throw new BadRequestException("Cart already exists for this user");
+            throw new CartAlreadyExistsEx("Cart already exists for this user");
         }
 
         Cart cart = new Cart();
@@ -43,14 +44,14 @@ public class CartService {
 
     // Alterar usuario do carrinho
     @Transactional
-    public CartResponseDto updateCart(CartRequestDto dto, Integer id) throws CartNotFoundEx, UserNotFoundEx, BadRequestException {
+    public CartResponseDto updateCart(CartRequestDto dto, Integer id) throws CartNotFoundEx, UserNotFoundEx, CartAlreadyExistsEx {
         Cart cart = findActiveCart(id);
 
         User user = userRepository.findByIdAndAtivoTrue(dto.getUserId())
                 .orElseThrow(()->new UserNotFoundEx("User Not Found"));
 
         if(cartRepository.existsByUserIdAndAtivoTrueAndIdNot(user.getId(),id)) {
-            throw new BadRequestException("Cart already exists for this user");
+            throw new CartAlreadyExistsEx("Cart already exists for this user");
         }
 
         cart.setUser(user);

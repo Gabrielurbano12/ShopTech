@@ -1,9 +1,6 @@
 package com.br.ShopTech.conflictExceptionHandler;
 
-import com.br.ShopTech.exceptionAlreadyExists.CategoryAlreadyExistsEx;
-import com.br.ShopTech.exceptionAlreadyExists.EmailAlreadyExistsEx;
-import com.br.ShopTech.exceptionAlreadyExists.ProductAlreadyExistsEx;
-import com.br.ShopTech.exceptionAlreadyExists.TeleponeAlreadyExistsEx;
+import com.br.ShopTech.exceptionAlreadyExists.*;
 import com.br.ShopTech.exceptionNotFound.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -33,6 +30,15 @@ public class ConflictExceptionHandler {
     }
     @ExceptionHandler(CategoryAlreadyExistsEx.class)
     public ResponseEntity<ErrorResponse> handleCategoriaAlreadyExists(CategoryAlreadyExistsEx ex) {
+        ErrorResponse response = ErrorResponse.builder()
+                .message(ex.getMessage())
+                .status(HttpStatus.CONFLICT.value())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+    @ExceptionHandler(CartAlreadyExistsEx.class)
+    public ResponseEntity<ErrorResponse> handleCartAlreadyExists(CartAlreadyExistsEx ex) {
         ErrorResponse response = ErrorResponse.builder()
                 .message(ex.getMessage())
                 .status(HttpStatus.CONFLICT.value())

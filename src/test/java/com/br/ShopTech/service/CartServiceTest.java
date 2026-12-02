@@ -7,9 +7,9 @@ import com.br.ShopTech.database.repository.ICartRepository;
 import com.br.ShopTech.database.repository.IUserRepository;
 import com.br.ShopTech.dtoRequest.CartRequestDto;
 import com.br.ShopTech.dtoResponse.CartResponseDto;
+import com.br.ShopTech.exceptionAlreadyExists.CartAlreadyExistsEx;
 import com.br.ShopTech.exceptionNotFound.CartNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.UserNotFoundEx;
-import org.apache.coyote.BadRequestException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -102,14 +102,14 @@ class CartServiceTest {
         when(userRepository.findByIdAndAtivoTrue(1)).thenReturn(Optional.of(user));
         when(cartRepository.existsByUserIdAndAtivoTrue(1)).thenReturn(true);
 
-        assertThrows(BadRequestException.class, () -> cartService.createCart(buildDto(1)));
+        assertThrows(CartAlreadyExistsEx.class, () -> cartService.createCart(buildDto(1)));
 
         verify(cartRepository, never()).save(any());
     }
 
     @Test
     @DisplayName("Alterar carrinho: deve trocar o usuário do carrinho e devolver DTO")
-    void updateCart() throws Exception {
+    void updateCart() throws CartAlreadyExistsEx, CartNotFoundEx, UserNotFoundEx {
         User newUser = new User();
         newUser.setId(2);
         newUser.setAtivo(true);
@@ -151,7 +151,7 @@ class CartServiceTest {
 
     @Test
     @DisplayName("Alterar carrinho: deve aceitar quando o usuário informado já é o dono do carrinho")
-    void updateCartSameUser() throws CartNotFoundEx, UserNotFoundEx, BadRequestException {
+    void updateCartSameUser() throws CartNotFoundEx, UserNotFoundEx,CartAlreadyExistsEx {
         when(cartRepository.findByIdAndAtivoTrue(1)).thenReturn(Optional.of(cart));
         when(userRepository.findByIdAndAtivoTrue(1)).thenReturn(Optional.of(user));
         when(cartRepository.existsByUserIdAndAtivoTrueAndIdNot(1, 1)).thenReturn(false);
@@ -176,7 +176,7 @@ class CartServiceTest {
         when(userRepository.findByIdAndAtivoTrue(2)).thenReturn(Optional.of(newUser));
         when(cartRepository.existsByUserIdAndAtivoTrueAndIdNot(2,1)).thenReturn(true);
 
-        assertThrows(BadRequestException.class, () -> cartService.updateCart(buildDto(2), 1));
+        assertThrows(CartAlreadyExistsEx.class, () -> cartService.updateCart(buildDto(2), 1));
 
         // Não pode ter alterado o dono do carrinho
         assertSame(user, cart.getUser());

@@ -3,6 +3,7 @@ package com.br.ShopTech.controller;
 
 import com.br.ShopTech.dtoRequest.CartRequestDto;
 import com.br.ShopTech.dtoResponse.CartResponseDto;
+import com.br.ShopTech.exceptionAlreadyExists.CartAlreadyExistsEx;
 import com.br.ShopTech.exceptionNotFound.CartNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.UserNotFoundEx;
 import com.br.ShopTech.service.CartService;
@@ -28,7 +29,7 @@ public class CartController {
     // Criar carrinho
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public CartResponseDto create(@RequestBody @Valid CartRequestDto cartRequestDto) throws UserNotFoundEx, BadRequestException {
+    public CartResponseDto create(@RequestBody @Valid CartRequestDto cartRequestDto) throws UserNotFoundEx, CartAlreadyExistsEx {
         return cartService.createCart(cartRequestDto);
     }
 
@@ -56,7 +57,7 @@ public class CartController {
     // Alterar carrinho
     @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.CREATED)
-    public CartResponseDto updateCart(@RequestBody @Valid CartRequestDto cartRequestDto, @PathVariable Integer id) throws UserNotFoundEx, BadRequestException, CartNotFoundEx {
+    public CartResponseDto updateCart(@RequestBody @Valid CartRequestDto cartRequestDto, @PathVariable Integer id) throws UserNotFoundEx, CartNotFoundEx, CartAlreadyExistsEx {
         return cartService.updateCart(cartRequestDto,id);
     }
 
