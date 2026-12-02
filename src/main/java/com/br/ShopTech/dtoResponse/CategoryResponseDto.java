@@ -8,4 +8,5 @@ public record CategoryResponseDto(
         String categoria,
         String descricao
 ) {
+
 }
