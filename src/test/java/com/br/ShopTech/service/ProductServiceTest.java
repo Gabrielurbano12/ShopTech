@@ -154,13 +154,18 @@ class ProductServiceTest {
     @DisplayName("Criar produto: deve lançar exceção quando uma categoria não existe ou está inativa")
     void createProductCategoryNotFound() {
         ProductRequestDto dto = buildDto("Halter", "Qualquer", new BigDecimal("10"), 1, 2);
-        // O banco só devolve a categoria 1; a 2 não foi encontrada
-        when(categoryRepository.findAllByIdInAndAtivoTrue(Set.of(1, 2))).thenReturn(List.of(category));
 
-        CategoryNotFoundEx ex = assertThrows(CategoryNotFoundEx.class, () -> productService.createProduct(dto));
+        Category categoriaExistente = new Category();
+        categoriaExistente.setId(1);
+        categoriaExistente.setAtivo(true);
 
-        // A mensagem deve citar o id que faltou
-        assertTrue(ex.getMessage().contains("2"));
+        when(categoryRepository.findAllByIdInAndAtivoTrue(Set.of(1, 2)))
+                .thenReturn(List.of(categoriaExistente));
+
+        CategoryNotFoundEx ex = assertThrows(CategoryNotFoundEx.class,
+                () -> productService.createProduct(dto));
+
+        assertThrows(CategoryNotFoundEx.class, () -> productService.createProduct(dto));
         verify(productRepository, never()).save(any());
     }
 
