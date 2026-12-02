@@ -112,7 +112,6 @@ public class ProductService {
     }
 
     // Busca um unico produto ativo pelo id (uso interno); inativo é tratado como inexistente
-    @Transactional(readOnly = true)
     private Product findActiveProduct(Integer id) {
         return productRepository.findByIdAndAtivoTrue(id)
                 .orElseThrow(()->new ProductNotFoundEx("Product Not Found"));

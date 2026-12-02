@@ -67,8 +67,7 @@ public class UserService {
         }
 
     // Busca um unico usuario ativo pelo id (uso interno); inativo é tratado como inexistente
-    @Transactional(readOnly = true)
-    public User findActiveUser(Integer userId) throws UserNotFoundEx {
+    private User findActiveUser(Integer userId) throws UserNotFoundEx {
         return userRepository.findByIdAndAtivoTrue(userId)
                 .orElseThrow(() -> new UserNotFoundEx("User not found"));
         }

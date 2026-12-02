@@ -49,7 +49,7 @@ public class CartService {
         User user = userRepository.findByIdAndAtivoTrue(dto.getUserId())
                 .orElseThrow(()->new UserNotFoundEx("User Not Found"));
 
-        if(cartRepository.existsByUserIdAndAtivoTrue(user.getId())) {
+        if(cartRepository.existsByUserIdAndAtivoTrueAndIdNot(user.getId(),id)) {
             throw new BadRequestException("Cart already exists for this user");
         }
 
@@ -59,7 +59,6 @@ public class CartService {
     }
 
     // Buscar um unico carrinho ativo
-    @Transactional(readOnly = true)
     private Cart findActiveCart(Integer id) throws CartNotFoundEx {
         return cartRepository.findByIdAndAtivoTrue(id)
                 .orElseThrow(() -> new CartNotFoundEx("Cart not found"));
