@@ -1,7 +1,7 @@
 package com.br.ShopTech.exceptionNotFound;
 
-public class CartNotFoundEx extends RuntimeException {
-  public CartNotFoundEx(String message) {
-    super(message);
-  }
+public class CartNotFoundEx extends Exception {
+    public CartNotFoundEx(String message) {
+        super(message);
+    }
 }

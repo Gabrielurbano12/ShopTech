@@ -45,6 +45,7 @@ public class UserService {
         user.setName(userDto.getName());
         user.setEmail(userDto.getEmail());
         user.setTelefone(userDto.getTelefone());
+        user.setAtivo(true);
 
         // salva as alteracoes do usuario
         return new UserResponseDto(user.getId(),user.getName(),user.getEmail(), user.getTelefone());
@@ -52,18 +53,21 @@ public class UserService {
     }
 
     // Metodo que busca usuario ativo pelo id e devolve o DTO
+    @Transactional(readOnly = true)
     public UserResponseDto findByUserId(Integer userId) throws UserNotFoundEx {
         return toResponse(findActiveUser(userId));
 
         }
 
     // Metodo que retorna todos os usuarios ativos
+    @Transactional(readOnly = true)
     public Page<UserResponseDto> findAllUsers(Pageable pageable) {
             return userRepository.findAllByAtivoTrue(pageable)
                 .map(this::toResponse);
         }
 
     // Busca um unico usuario ativo pelo id (uso interno); inativo é tratado como inexistente
+    @Transactional(readOnly = true)
     public User findActiveUser(Integer userId) throws UserNotFoundEx {
         return userRepository.findByIdAndAtivoTrue(userId)
                 .orElseThrow(() -> new UserNotFoundEx("User not found"));

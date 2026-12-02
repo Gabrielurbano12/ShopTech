@@ -1,4 +1,43 @@
 package com.br.ShopTech.database.model;
 
+import jakarta.persistence.*;
+import lombok.*;
+
+
+import java.math.BigDecimal;
+import java.util.HashSet;
+import java.util.Set;
+
+@Entity
+@Getter
+@Setter
+@ToString
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Table(name = "product")
 public class Product {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    private String produto;
+
+    private String descricao;
+
+    private BigDecimal preco;
+
+    @ManyToMany
+    @JoinTable(
+            name = "product_category",
+            joinColumns = @JoinColumn(name="product_id"),
+            inverseJoinColumns = @JoinColumn(name ="category_id")
+    )
+    private Set<Category> categorias =  new HashSet<>();
+
+    @Builder.Default
+    private boolean ativo = true;
+
+
 }

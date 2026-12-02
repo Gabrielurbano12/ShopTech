@@ -1,4 +1,7 @@
 package com.br.ShopTech.dtoResponse;
 
-public class CartResponseDto {
+public record CartResponseDto(
+        Integer id,
+        Integer userId
+) {
 }

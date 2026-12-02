@@ -34,4 +34,9 @@ public class User {
     @CreationTimestamp
     private LocalDateTime dataCadastro;
 
+
+    @OneToOne
+    @JoinColumn(name="cart_id")
+    private Cart cart;
+
 }

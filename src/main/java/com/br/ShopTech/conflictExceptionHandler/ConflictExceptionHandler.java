@@ -1,7 +1,8 @@
-package com.br.ShopTech.handlerNotFound;
+package com.br.ShopTech.conflictExceptionHandler;
 
 import com.br.ShopTech.exceptionAlreadyExists.CategoryAlreadyExistsEx;
 import com.br.ShopTech.exceptionAlreadyExists.EmailAlreadyExistsEx;
+import com.br.ShopTech.exceptionAlreadyExists.ProductAlreadyExistsEx;
 import com.br.ShopTech.exceptionAlreadyExists.TeleponeAlreadyExistsEx;
 import com.br.ShopTech.exceptionNotFound.*;
 import org.springframework.http.HttpStatus;
@@ -39,5 +40,51 @@ public class ConflictExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
     }
+    @ExceptionHandler(ProductAlreadyExistsEx.class)
+    public ResponseEntity<ErrorResponse> handleProductAlreadyExists(ProductAlreadyExistsEx ex) {
+        ErrorResponse response = ErrorResponse.builder()
+                .message(ex.getMessage())
+                .status(HttpStatus.CONFLICT.value())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+    @ExceptionHandler(UserNotFoundEx.class)
+    public ResponseEntity<ErrorResponse> handleUserNotFound(UserNotFoundEx ex) {
+        ErrorResponse response = ErrorResponse.builder()
+                .message(ex.getMessage())
+                .status(HttpStatus.NOT_FOUND.value())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+    @ExceptionHandler(CategoryNotFoundEx.class)
+    public ResponseEntity<ErrorResponse> handleCategoriaNotFound(CategoryNotFoundEx ex) {
+        ErrorResponse response = ErrorResponse.builder()
+                .message(ex.getMessage())
+                .status(HttpStatus.NOT_FOUND.value())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+    @ExceptionHandler(ProductNotFoundEx.class)
+    public ResponseEntity<ErrorResponse> handleProductNotFound(ProductNotFoundEx ex) {
+        ErrorResponse response = ErrorResponse.builder()
+                .message(ex.getMessage())
+                .status(HttpStatus.NOT_FOUND.value())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+    @ExceptionHandler(CartNotFoundEx.class)
+    public ResponseEntity<ErrorResponse> handleCartNotFound(CartNotFoundEx ex) {
+        ErrorResponse response = ErrorResponse.builder()
+                .message(ex.getMessage())
+                .status(HttpStatus.NOT_FOUND.value())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
 
 }

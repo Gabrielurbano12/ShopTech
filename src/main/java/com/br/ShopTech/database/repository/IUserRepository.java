@@ -12,9 +12,12 @@ public interface IUserRepository extends JpaRepository<User, Integer> {
 
 
     boolean existsByEmail(String email);
+
     boolean existsByTelefone(String telefone);
 
     Optional<User> findByIdAndAtivoTrue(Integer userId);
+
     Page<User> findAllByAtivoTrue(Pageable pageable);
+
 
 }

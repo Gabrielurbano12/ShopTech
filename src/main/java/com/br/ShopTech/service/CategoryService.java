@@ -18,6 +18,7 @@ public class CategoryService {
 
     private ICategoryRepository categoryRepository;
 
+    @Transactional
     public CategoryResponseDto createCategory(CategoryRequestDto dto) throws CategoryAlreadyExistsEx {
         // Garante que nao exista categorias iguais
         if(categoryRepository.existsByCategoriaAndAtivoTrue(dto.getCategoria())) {
@@ -28,6 +29,7 @@ public class CategoryService {
         Category category = new Category();
         category.setCategoria(dto.getCategoria());
         category.setDescricao(dto.getDescricao());
+        category.setAtivo(true);
 
         // Salva categoria e devolve DTO
         Category savedCategory = categoryRepository.save(category);
@@ -36,32 +38,27 @@ public class CategoryService {
     }
 
     // Busca uma unica categoria ativa pelo id (uso interno); inativo é tratado como inexistente
+    @Transactional(readOnly = true)
     private Category findActiveCategory(Integer id) throws CategoryNotFoundEx {
         return categoryRepository.findByIdAndAtivoTrue(id)
                 .orElseThrow(()->new CategoryNotFoundEx("Category Not Found"));
     }
 
     // Retorna todas categorias ativas
+    @Transactional(readOnly = true)
     public Page<CategoryResponseDto> findAllCategories(Pageable pageable) {
         return categoryRepository.findAllByAtivoTrue(pageable)
                 .map(this::toResponse);
     }
 
     // Metodo que busca categoria pelo id e devolve DTO
+    @Transactional(readOnly = true)
     public CategoryResponseDto findByCategoryId(Integer id) throws CategoryNotFoundEx {
         return toResponse(findActiveCategory(id));
     }
 
-    //Expõe as informacoes das categorias
-    private CategoryResponseDto toResponse(Category category) {
-        return new CategoryResponseDto(
-                category.getId(),
-                category.getCategoria(),
-                category.getDescricao()
-        );
-    }
-
     // Metodo que altera a categoria e devolve
+    @Transactional
     public CategoryResponseDto updateCategory(Integer id, CategoryRequestDto dto) throws CategoryNotFoundEx, CategoryAlreadyExistsEx {
         // Garante que a categoria exista
         Category category = categoryRepository.findByIdAndAtivoTrue(id)
@@ -87,6 +84,15 @@ public class CategoryService {
         Category category = findActiveCategory(id);
 
         category.setAtivo(false);
+    }
+
+    //Expõe as informacoes das categorias
+    private CategoryResponseDto toResponse(Category category) {
+        return new CategoryResponseDto(
+                category.getId(),
+                category.getCategoria(),
+                category.getDescricao()
+        );
     }
 
 }

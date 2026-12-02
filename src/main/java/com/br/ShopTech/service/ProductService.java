@@ -1,4 +1,157 @@
 package com.br.ShopTech.service;
 
+import com.br.ShopTech.database.model.Category;
+import com.br.ShopTech.database.model.Product;
+import com.br.ShopTech.database.repository.ICategoryRepository;
+import com.br.ShopTech.database.repository.IProductRepository;
+import com.br.ShopTech.dtoRequest.ItensCategoriaDto;
+import com.br.ShopTech.dtoRequest.ProductRequestDto;
+import com.br.ShopTech.dtoResponse.ProductResponseDto;
+import com.br.ShopTech.exceptionAlreadyExists.CategoryAlreadyExistsEx;
+import com.br.ShopTech.exceptionAlreadyExists.ProductAlreadyExistsEx;
+import com.br.ShopTech.exceptionNotFound.CategoryNotFoundEx;
+import com.br.ShopTech.exceptionNotFound.ProductNotFoundEx;
+import lombok.AllArgsConstructor;
+import org.apache.coyote.BadRequestException;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.HashSet;
+import java.util.Set;
+
+@Service
+@AllArgsConstructor
 public class ProductService {
+
+    private IProductRepository productRepository;
+    private ICategoryRepository categoryRepository;
+
+    // Metodo que cadastra produto
+    @Transactional
+    public ProductResponseDto createProduct(ProductRequestDto dto) throws BadRequestException, ProductAlreadyExistsEx, CategoryNotFoundEx {
+        // Garante que produto seja novo
+        if (productRepository.existsByProdutoAndAtivoTrue(dto.getProduto())) {
+            throw new ProductAlreadyExistsEx("Produto já existe");
+        }
+
+        // Valida e busca as categorias informadas no DTO
+        Set<Category> categorias = resolveCategories(dto.getItensCategoria());
+
+
+        // Cria novo produto
+        Product product = new Product();
+        product.setProduto(dto.getProduto());
+        product.setDescricao(dto.getDescricao());
+        product.setPreco(dto.getPreco());
+        product.setCategorias(categorias);
+        product.setAtivo(true);
+
+        product = productRepository.save(product);
+
+        return toResponse(product);
+    }
+
+    // Metodo que altera produto cadastrado
+    @Transactional(readOnly = true)
+    public ProductResponseDto updateProduct(ProductRequestDto dto, Integer id) throws BadRequestException, ProductNotFoundEx, CategoryNotFoundEx, ProductAlreadyExistsEx, CategoryAlreadyExistsEx {
+        // Busca produto pelo id
+        Product product = findActiveProduct(id);
+
+        // Garante que nao exista dois produtos iguais
+        if (productRepository.existsByProdutoAndAtivoTrueAndIdNot(dto.getProduto(), id)) {
+            throw new ProductAlreadyExistsEx("Já existe outro produto com este nome");
+        }
+
+        // Valida e busca as categorias informadas no DTO
+        Set<Category> categorias = resolveCategories(dto.getItensCategoria());
+
+        // Altera produto
+        product.setProduto(dto.getProduto());
+        product.setDescricao(dto.getDescricao());
+        product.setPreco(dto.getPreco());
+        product.setCategorias(categorias);
+
+        // Salva alteracoes e retorna em DTO
+        return toResponse(productRepository.save(product));
+
+    }
+
+    // Garante fluxo na hora de atribuir uma lista de categorias ao produto
+    @Transactional(readOnly = true)
+    private Set<Category>resolveCategories(List<ItensCategoriaDto> itens) throws BadRequestException, CategoryNotFoundEx {
+
+        // Garante que produto tenha ao menos uma categoria
+        if (itens == null || itens.isEmpty()) {
+            throw new BadRequestException("A lista de categorias não pode ser vazia");
+        }
+
+        // Produto nao deve ter categorias iguais atreladas
+        Set<Integer> ids = new HashSet<>();
+        for (ItensCategoriaDto i : itens) {
+            if (!ids.add(i.getCategoryId())) {
+                throw new BadRequestException("Categoria " + i.getCategoryId() + " repetida na requisição");
+            }
+        }
+
+        // Garante que categoria exista
+        List<Category> encontradas = categoryRepository.findAllByIdInAndAtivoTrue(ids);
+        if (encontradas.size() != ids.size()) {
+            Set<Integer> achados = encontradas.stream()
+                    .map(Category::getId)
+                    .collect(Collectors.toSet());
+            ids.removeAll(achados);
+            throw new CategoryNotFoundEx("Categorias não encontradas ou inativas: " + ids);
+        }
+        return new HashSet<>(encontradas);
+
+    }
+
+    // Busca um unico produto ativo pelo id (uso interno); inativo é tratado como inexistente
+    @Transactional(readOnly = true)
+    private Product findActiveProduct(Integer id) {
+        return productRepository.findByIdAndAtivoTrue(id)
+                .orElseThrow(()->new ProductNotFoundEx("Product Not Found"));
+    }
+
+    // Metodo que busca produto pelo id e devolve DTO
+    @Transactional(readOnly = true)
+    public ProductResponseDto findById(Integer id) {
+        return toResponse(findActiveProduct(id));
+    }
+
+    // Retorna todos os produtos ativos
+    @Transactional(readOnly = true)
+    public Page<ProductResponseDto> findAllProduct(Pageable pageable) {
+        return productRepository.findAllByAtivoTrue(pageable)
+                .map(this::toResponse);
+
+    }
+
+    // Metodo que inativa produto
+    @Transactional
+    public void inativarProduto(Integer id) {
+        Product product = findActiveProduct(id);
+
+        product.setAtivo(false);
+    }
+
+    // Expoe as informacoes dos produtos
+    private ProductResponseDto toResponse(Product product) {
+        return new ProductResponseDto(
+                product.getId(),
+                product.getProduto(),
+                product.getDescricao(),
+                product.getPreco(),
+                product.getCategorias()
+        );
+    }
 }
+
+
+
+
