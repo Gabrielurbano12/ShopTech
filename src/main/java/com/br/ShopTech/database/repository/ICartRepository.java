@@ -1,6 +1,7 @@
 package com.br.ShopTech.database.repository;
 
 import com.br.ShopTech.database.model.Cart;
+import com.br.ShopTech.database.model.CartItem;
 import com.br.ShopTech.dtoResponse.CartResponseDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

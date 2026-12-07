@@ -100,7 +100,7 @@ public class CartService {
     }
 
     // Expoe as informacoes do carrinho
-    public CartResponseDto toResponse(Cart cart) {
+    private CartResponseDto toResponse(Cart cart) {
         return new CartResponseDto(
                 cart.getId(),
                 cart.getUser().getId()

@@ -91,6 +91,14 @@ public class ConflictExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
+    @ExceptionHandler(CartItemNotFoundEx.class)
+    public ResponseEntity<ErrorResponse> handleCartItemNotFound(CartItemNotFoundEx ex) {
+        ErrorResponse response = ErrorResponse.builder()
+                .message(ex.getMessage())
+                .status(HttpStatus.NOT_FOUND.value())
+                .build();
 
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
 
 }

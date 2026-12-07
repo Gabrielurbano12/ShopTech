@@ -60,8 +60,7 @@ public class CategoryService {
     @Transactional
     public CategoryResponseDto updateCategory(Integer id, CategoryRequestDto dto) throws CategoryNotFoundEx, CategoryAlreadyExistsEx {
         // Garante que a categoria exista
-        Category category = categoryRepository.findByIdAndAtivoTrue(id)
-                .orElseThrow(()->new CategoryNotFoundEx("Category Not Found"));
+        Category category = findActiveCategory(id);
 
         // Garante que nao seja criado duas categorias iguais
         if (categoryRepository.existsByCategoriaAndIdNotAndAtivoTrue(dto.getCategoria(),id)) {
