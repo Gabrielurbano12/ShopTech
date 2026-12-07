@@ -1,5 +1,6 @@
 package com.br.ShopTech.dtoRequest;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 @Getter
@@ -8,7 +9,11 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ItensCategoriaDto {
+public class OrderRequestDto {
 
-    private Integer categoryId;
+    @NotNull
+    private Integer userId;
+
+
+
 }

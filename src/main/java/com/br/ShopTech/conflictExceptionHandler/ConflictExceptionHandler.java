@@ -100,5 +100,14 @@ public class ConflictExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
+    @ExceptionHandler(OrderNotFoundEx.class)
+    public ResponseEntity<ErrorResponse> handleOrderNotFound(OrderNotFoundEx ex) {
+        ErrorResponse response = ErrorResponse.builder()
+                .message(ex.getMessage())
+                .status(HttpStatus.NOT_FOUND.value())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
 
 }

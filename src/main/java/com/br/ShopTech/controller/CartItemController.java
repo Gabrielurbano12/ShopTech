@@ -1,7 +1,6 @@
 package com.br.ShopTech.controller;
 
-import com.br.ShopTech.database.model.CartItem;
-import com.br.ShopTech.database.repository.ICartItemRepository;
+
 import com.br.ShopTech.dtoRequest.CartItemRequestDto;
 import com.br.ShopTech.dtoResponse.AlterarItemDto;
 import com.br.ShopTech.dtoResponse.CartItemResponseDto;
@@ -9,8 +8,7 @@ import com.br.ShopTech.exceptionNotFound.CartItemNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.CartNotFoundEx;
 import com.br.ShopTech.service.CartItemService;
 import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -21,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@AllArgsConstructor
+@RequiredArgsConstructor
 @Validated
 @RequestMapping("/cartItem")
 public class CartItemController {

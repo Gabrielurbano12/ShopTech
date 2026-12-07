@@ -53,7 +53,7 @@ public class CartItemService {
         return created;
     }
 
-    // Valida itens
+    // Valida itens de entrada
     private void validateRequestItems(List<ItemProdutoDto> itens) {
         Set<Integer> ids = new HashSet<>();
         for (ItemProdutoDto i : itens) {
@@ -173,11 +173,11 @@ public class CartItemService {
     }
 
     // Expoe todas as informacoes do item carrinho
-    private CartItemResponseDto toResponse(CartItem  cartItem) {
+    private CartItemResponseDto toResponse(CartItem cartItem) {
         return new CartItemResponseDto(
                 cartItem.getId(),
                 cartItem.getCart().getId(),
-                cartItem.getProduct().getId(),
+                cartItem.getProduct(),
                 cartItem.getQuantidade(),
                 cartItem.getPrecoUnitario(),
                 cartItem.getSubtotal()

@@ -4,7 +4,7 @@ import com.br.ShopTech.database.model.Category;
 import com.br.ShopTech.database.model.Product;
 import com.br.ShopTech.database.repository.ICategoryRepository;
 import com.br.ShopTech.database.repository.IProductRepository;
-import com.br.ShopTech.dtoRequest.ItensCategoriaDto;
+import com.br.ShopTech.dtoRequest.ItensCategoryDto;
 import com.br.ShopTech.dtoRequest.ProductRequestDto;
 import com.br.ShopTech.dtoResponse.ProductResponseDto;
 import com.br.ShopTech.exceptionAlreadyExists.CategoryAlreadyExistsEx;
@@ -83,7 +83,7 @@ public class ProductService {
 
     // Garante fluxo na hora de atribuir uma lista de categorias ao produto
     @Transactional(readOnly = true)
-    private Set<Category>resolveCategories(List<ItensCategoriaDto> itens) throws BadRequestException, CategoryNotFoundEx {
+    private Set<Category>resolveCategories(List<ItensCategoryDto> itens) throws BadRequestException, CategoryNotFoundEx {
 
         // Garante que produto tenha ao menos uma categoria
         if (itens == null || itens.isEmpty()) {
@@ -92,7 +92,7 @@ public class ProductService {
 
         // Produto nao deve ter categorias iguais atreladas
         Set<Integer> ids = new HashSet<>();
-        for (ItensCategoriaDto i : itens) {
+        for (ItensCategoryDto i : itens) {
             if (!ids.add(i.getCategoryId())) {
                 throw new BadRequestException("Categoria " + i.getCategoryId() + " repetida na requisição");
             }

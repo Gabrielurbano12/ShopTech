@@ -3,6 +3,10 @@ package com.br.ShopTech.database.model;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 @Entity
 @Getter
 @Setter
@@ -25,7 +29,6 @@ public class Cart {
     @Builder.Default
     private boolean ativo = true;
 
-    //OneToOne com pedido
-
-    //OneToMany com itemCarrinho
+    @OneToMany(mappedBy = "cart")
+    private Set<CartItem> items =  new HashSet<>();
 }

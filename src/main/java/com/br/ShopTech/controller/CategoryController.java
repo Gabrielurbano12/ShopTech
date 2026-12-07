@@ -6,8 +6,7 @@ import com.br.ShopTech.exceptionAlreadyExists.CategoryAlreadyExistsEx;
 import com.br.ShopTech.exceptionNotFound.CategoryNotFoundEx;
 import com.br.ShopTech.service.CategoryService;
 import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -15,7 +14,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@AllArgsConstructor
+@RequiredArgsConstructor
 @Validated
 @RequestMapping("/category")
 public class CategoryController {

@@ -1,5 +1,6 @@
 package com.br.ShopTech.dtoResponse;
 
+import com.br.ShopTech.database.model.Product;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import lombok.Builder;
 
@@ -9,10 +10,11 @@ import java.math.BigDecimal;
 public record CartItemResponseDto(
         Integer id,
         Integer cartId,
-        Integer productId,
+        Product productId,
         Integer quantidade,
         BigDecimal precoUnitario,
         BigDecimal subtotal
 
 ) {
+
 }

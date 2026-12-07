@@ -8,7 +8,7 @@ import com.br.ShopTech.exceptionAlreadyExists.TeleponeAlreadyExistsEx;
 import com.br.ShopTech.exceptionNotFound.UserNotFoundEx;
 import com.br.ShopTech.service.UserService;
 import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
 
 
 @Controller
-@AllArgsConstructor
+@RequiredArgsConstructor
 @Validated
 @RequestMapping("/v1/user")
 public class UserController {

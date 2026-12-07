@@ -25,5 +25,5 @@ public class ProductRequestDto {
     @NotNull
     private BigDecimal preco;
 
-    private List<ItensCategoriaDto> itensCategoria;
+    private List<ItensCategoryDto> itensCategoria;
 }

@@ -8,7 +8,7 @@ import com.br.ShopTech.exceptionNotFound.CategoryNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.ProductNotFoundEx;
 import com.br.ShopTech.service.ProductService;
 import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,7 +17,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@AllArgsConstructor
+@RequiredArgsConstructor
 @Validated
 @RequestMapping("/product")
 public class ProductController {

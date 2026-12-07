@@ -4,7 +4,7 @@ import com.br.ShopTech.database.model.Category;
 import com.br.ShopTech.database.model.Product;
 import com.br.ShopTech.database.repository.ICategoryRepository;
 import com.br.ShopTech.database.repository.IProductRepository;
-import com.br.ShopTech.dtoRequest.ItensCategoriaDto;
+import com.br.ShopTech.dtoRequest.ItensCategoryDto;
 import com.br.ShopTech.dtoRequest.ProductRequestDto;
 import com.br.ShopTech.dtoResponse.ProductResponseDto;
 import com.br.ShopTech.exceptionAlreadyExists.ProductAlreadyExistsEx;
@@ -64,8 +64,8 @@ class ProductServiceTest {
     }
 
     // Monta um item de categoria (id) para o DTO
-    private ItensCategoriaDto buildItem(Integer categoryId) {
-        ItensCategoriaDto item = new ItensCategoriaDto();
+    private ItensCategoryDto buildItem(Integer categoryId) {
+        ItensCategoryDto item = new ItensCategoryDto();
         item.setCategoryId(categoryId);
         return item;
     }
