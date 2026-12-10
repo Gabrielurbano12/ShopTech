@@ -1,6 +1,7 @@
 package com.br.ShopTech.database.model;
 
 import com.br.ShopTech.exceptionNotFound.BadRequestEx;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import enums.StatusPedidoEnum;
 import jakarta.persistence.*;
 import lombok.*;
@@ -31,12 +32,9 @@ public class Order {
     @JoinColumn(name = "users_id")
     private User user;
 
-    @OneToMany(mappedBy = "order",cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    @JsonIgnore
     private Set<OrderItem> Items =  new HashSet<>();
-
-    @ManyToOne
-    @JoinColumn(name = "product_id")
-    private Product product;
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal subtotal;

@@ -21,4 +21,6 @@ public interface ICartRepository extends JpaRepository<Cart, Integer> {
 
      boolean existsByUserIdAndAtivoTrueAndIdNot(Integer userId, Integer cartId);
 
+    Optional<Cart> findByIdAndUserIdAndAtivoTrue(Integer cartId, Integer userId);
+
 }

@@ -7,6 +7,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.nio.file.AccessDeniedException;
+
 @RestControllerAdvice
 public class ConflictExceptionHandler {
 
@@ -19,8 +21,17 @@ public class ConflictExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
     }
-    @ExceptionHandler(TeleponeAlreadyExistsEx.class)
-    public ResponseEntity<ErrorResponse> handleTelefoneAlreadyExists(TeleponeAlreadyExistsEx ex) {
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDeniedException(AccessDeniedException ex) {
+        ErrorResponse response = ErrorResponse.builder()
+                .message(ex.getMessage())
+                .status(HttpStatus.FORBIDDEN.value())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
+    }
+    @ExceptionHandler(OrderItemAlreadyExistsEx.class)
+    public ResponseEntity<ErrorResponse> handleOrderItemAlreadyExists(OrderItemAlreadyExistsEx ex) {
         ErrorResponse response = ErrorResponse.builder()
                 .message(ex.getMessage())
                 .status(HttpStatus.CONFLICT.value())
@@ -102,6 +113,15 @@ public class ConflictExceptionHandler {
     }
     @ExceptionHandler(OrderNotFoundEx.class)
     public ResponseEntity<ErrorResponse> handleOrderNotFound(OrderNotFoundEx ex) {
+        ErrorResponse response = ErrorResponse.builder()
+                .message(ex.getMessage())
+                .status(HttpStatus.NOT_FOUND.value())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+    @ExceptionHandler(OrderItemNotFoundEx.class)
+    public ResponseEntity<ErrorResponse> handleOrderItemNotFound(OrderItemNotFoundEx ex) {
         ErrorResponse response = ErrorResponse.builder()
                 .message(ex.getMessage())
                 .status(HttpStatus.NOT_FOUND.value())

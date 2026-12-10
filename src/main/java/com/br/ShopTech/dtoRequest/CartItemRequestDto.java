@@ -14,7 +14,6 @@ import java.util.List;
 @Builder
 public class CartItemRequestDto {
 
-    private Integer cartId;
 
     @NotEmpty
     private List<ItemProdutoDto> itens;

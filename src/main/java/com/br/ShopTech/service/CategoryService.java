@@ -6,17 +6,17 @@ import com.br.ShopTech.dtoRequest.CategoryRequestDto;
 import com.br.ShopTech.dtoResponse.CategoryResponseDto;
 import com.br.ShopTech.exceptionAlreadyExists.CategoryAlreadyExistsEx;
 import com.br.ShopTech.exceptionNotFound.CategoryNotFoundEx;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class CategoryService {
 
-    private ICategoryRepository categoryRepository;
+    private final ICategoryRepository categoryRepository;
 
     @Transactional
     public CategoryResponseDto createCategory(CategoryRequestDto dto) throws CategoryAlreadyExistsEx {

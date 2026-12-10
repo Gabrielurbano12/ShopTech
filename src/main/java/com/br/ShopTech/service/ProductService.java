@@ -11,7 +11,7 @@ import com.br.ShopTech.exceptionAlreadyExists.CategoryAlreadyExistsEx;
 import com.br.ShopTech.exceptionAlreadyExists.ProductAlreadyExistsEx;
 import com.br.ShopTech.exceptionNotFound.CategoryNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.ProductNotFoundEx;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -25,11 +25,11 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class ProductService {
 
-    private IProductRepository productRepository;
-    private ICategoryRepository categoryRepository;
+    private final IProductRepository productRepository;
+    private final ICategoryRepository categoryRepository;
 
     // Metodo que cadastra produto
     @Transactional

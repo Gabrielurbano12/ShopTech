@@ -6,9 +6,8 @@ import com.br.ShopTech.database.repository.IUserRepository;
 import com.br.ShopTech.dtoRequest.UserRequestDto;
 import com.br.ShopTech.dtoResponse.UserResponseDto;
 import com.br.ShopTech.exceptionAlreadyExists.EmailAlreadyExistsEx;
-import com.br.ShopTech.exceptionAlreadyExists.TeleponeAlreadyExistsEx;
 import com.br.ShopTech.exceptionNotFound.UserNotFoundEx;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -18,16 +17,15 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Objects;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class UserService {
 
-    private IUserRepository userRepository;
+    private final IUserRepository userRepository;
 
     @Transactional
-    public UserResponseDto updateUser(UserRequestDto userDto, Integer userId) throws UserNotFoundEx, EmailAlreadyExistsEx, TeleponeAlreadyExistsEx {
+    public UserResponseDto updateUser(UserRequestDto userDto, Integer userId) throws UserNotFoundEx, EmailAlreadyExistsEx{
         // Verifica se o usuário existe antes de atualizá-lo.
-        User user = userRepository.findByIdAndAtivoTrue(userId)
-                .orElseThrow(() -> new UserNotFoundEx("User not found"));
+        User user = findActiveUser(userId);
 
         // Verifica se o email ja esta cadastrado a um usuario
         if (!Objects.equals(user.getEmail(), userDto.getEmail())
@@ -35,28 +33,20 @@ public class UserService {
             throw new EmailAlreadyExistsEx("Email already exists");
         }
 
-        // Verifica se o telefone já esta cadastrado a um usuário
-        if (!Objects.equals(user.getTelefone(), userDto.getTelefone())
-                && userRepository.existsByTelefone(userDto.getTelefone())) {
-            throw new TeleponeAlreadyExistsEx("Telefone already exists");
-        }
-
         // Método na qual usuário consegue alterar nome, email e telefone
         user.setName(userDto.getName());
         user.setEmail(userDto.getEmail());
-        user.setTelefone(userDto.getTelefone());
         user.setAtivo(true);
 
         // salva as alteracoes do usuario
-        return new UserResponseDto(user.getId(),user.getName(),user.getEmail(), user.getTelefone());
+        return new UserResponseDto(user.getId(),user.getName(),user.getEmail());
 
     }
 
     // Metodo que busca usuario ativo pelo id e devolve o DTO
     @Transactional(readOnly = true)
-    public UserResponseDto findByUserId(Integer userId) throws UserNotFoundEx {
-        return toResponse(findActiveUser(userId));
-
+    public UserResponseDto findByUserId(Integer id) throws UserNotFoundEx {
+        return toResponse(findActiveUser(id));
         }
 
     // Metodo que retorna todos os usuarios ativos
@@ -66,7 +56,7 @@ public class UserService {
                 .map(this::toResponse);
         }
 
-    // Busca um unico usuario ativo pelo id (uso interno); inativo é tratado como inexistente
+    //Busca um unico usuario ativo pelo id (uso interno); inativo é tratado como inexistente
     private User findActiveUser(Integer userId) throws UserNotFoundEx {
         return userRepository.findByIdAndAtivoTrue(userId)
                 .orElseThrow(() -> new UserNotFoundEx("User not found"));
@@ -77,8 +67,8 @@ public class UserService {
         return new UserResponseDto(
                 user.getId(),
                 user.getName(),
-                user.getEmail(),
-                user.getTelefone()
+                user.getEmail()
+
         );
         }
 

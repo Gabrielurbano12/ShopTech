@@ -1,6 +1,7 @@
 package com.br.ShopTech.dtoRequest;
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.*;
 
 @Getter
@@ -12,7 +13,11 @@ import lombok.*;
 public class OrderItemRequestDto {
 
     @NotNull
-    private Integer orderId;
+    private Integer productId;
+
+    @NotNull
+    @Positive
+    private Integer quantidade;
 
 
 }

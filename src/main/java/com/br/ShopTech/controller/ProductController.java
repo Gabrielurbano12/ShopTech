@@ -13,6 +13,7 @@ import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,12 +25,14 @@ public class ProductController {
 
     private final ProductService productService;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ProductResponseDto createProduct(@Valid @RequestBody ProductRequestDto productRequestDto) throws BadRequestException, ProductAlreadyExistsEx, CategoryNotFoundEx {
         return productService.createProduct(productRequestDto);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.CREATED)
     public ProductResponseDto updateProduct(@RequestBody @Valid ProductRequestDto productRequestDto, @PathVariable Integer id) throws ProductNotFoundEx, CategoryNotFoundEx, BadRequestException, CategoryAlreadyExistsEx, ProductAlreadyExistsEx {
@@ -48,6 +51,7 @@ public class ProductController {
         return productService.findById(id);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("{id}/inativar")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void inativarProduct(@PathVariable Integer id) {

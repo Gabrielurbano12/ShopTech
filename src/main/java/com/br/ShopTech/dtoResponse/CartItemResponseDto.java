@@ -10,7 +10,8 @@ import java.math.BigDecimal;
 public record CartItemResponseDto(
         Integer id,
         Integer cartId,
-        Product productId,
+        Integer productId,
+        String nomeProduto,
         Integer quantidade,
         BigDecimal precoUnitario,
         BigDecimal subtotal

@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,6 +23,7 @@ public class CategoryController {
     private final CategoryService categoryService;
 
     // Cria categoria
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CategoryResponseDto createCategory(@Valid @RequestBody CategoryRequestDto categoryRequestDto) throws CategoryAlreadyExistsEx {
@@ -43,6 +45,7 @@ public class CategoryController {
     }
 
     // Inativa categoria
+    @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}/inativar")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void inativarCategory(@PathVariable Integer id) throws CategoryNotFoundEx {
@@ -51,6 +54,7 @@ public class CategoryController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public CategoryResponseDto updateCategory(@PathVariable Integer id, @RequestBody @Valid CategoryRequestDto categoryRequestDto) throws CategoryNotFoundEx, CategoryAlreadyExistsEx {
         return categoryService.updateCategory(id, categoryRequestDto);

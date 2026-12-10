@@ -1,4 +1,7 @@
 package com.br.ShopTech.dtoResponse;
 
-public class TokenResponseDto {
+public record TokenResponseDto(
+        String token,
+        long expiresIn
+) {
 }

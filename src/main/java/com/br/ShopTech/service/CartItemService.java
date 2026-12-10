@@ -7,14 +7,16 @@ import com.br.ShopTech.database.repository.ICartItemRepository;
 import com.br.ShopTech.database.repository.ICartRepository;
 import com.br.ShopTech.database.repository.IProductRepository;
 import com.br.ShopTech.dtoRequest.CartItemRequestDto;
+import com.br.ShopTech.dtoRequest.CartRequestDto;
 import com.br.ShopTech.dtoRequest.ItemProdutoDto;
 import com.br.ShopTech.dtoResponse.AlterarItemDto;
 import com.br.ShopTech.dtoResponse.CartItemResponseDto;
+import com.br.ShopTech.dtoResponse.CartResponseDto;
 import com.br.ShopTech.exceptionNotFound.BadRequestEx;
 import com.br.ShopTech.exceptionNotFound.CartItemNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.CartNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.ProductNotFoundEx;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -25,27 +27,24 @@ import java.math.BigDecimal;
 import java.util.*;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class CartItemService {
 
-    private ICartItemRepository cartItemRepository;
-    private ICartRepository cartRepository;
-    private IProductRepository productRepository;
+    private final ICartItemRepository cartItemRepository;
+    private final ICartRepository cartRepository;
+    private final IProductRepository productRepository;
 
     // Criando item carrinho
     @Transactional
-    public List<CartItemResponseDto> createItemCart(CartItemRequestDto dto) throws BadRequestException, CartNotFoundEx {
+    public List<CartItemResponseDto> createItemCart(Integer cartId, CartItemRequestDto dto, Integer userId) throws BadRequestException, CartNotFoundEx {
         // Garante que exista carrinho
-        Cart cart = findActiveCart(dto.getCartId());
+        Cart cart = findActiveCart(cartId,userId,false);
 
-        // Barra caso chegue vazia lista de itens
-        if(dto.getItens().isEmpty()){
-            throw new BadRequestEx("There are no items in the cart");
+        if (dto.getItens() == null || dto.getItens().isEmpty()) {
+            throw new BadRequestEx("The item list is empty");
         }
-
         validateRequestItems(dto.getItens());
 
-        // Cria item e adiciona ao carrinho
         List<CartItemResponseDto> created = new ArrayList<>();
         for (ItemProdutoDto i : dto.getItens()) {
             created.add(createItem(cart, i));
@@ -97,9 +96,9 @@ public class CartItemService {
 
     // Alterar um item
     @Transactional
-    public CartItemResponseDto updateItem(Integer cartId, Integer itemId, AlterarItemDto dto) throws BadRequestException, CartItemNotFoundEx {
-        CartItem item = findItemInCart(itemId, cartId);
-
+    public CartItemResponseDto updateItem(Integer cartId,Integer cartItemId, AlterarItemDto dto, Integer userId, boolean isAdmin) throws BadRequestException, CartItemNotFoundEx, CartNotFoundEx {
+        findItemForUser(cartId, userId,cartItemId,isAdmin);
+        CartItem item = findItemForUser(cartId,cartItemId,userId,isAdmin);
         // altarando o produto
         if (dto.productId() != null && !dto.productId().equals(item.getProduct().getId())) {
             Product novo = productRepository.findByIdAndAtivoTrue(dto.productId())
@@ -108,6 +107,7 @@ public class CartItemService {
             if (cartItemRepository.existsByCartIdAndProductId(cartId, novo.getId())) {
                 throw new BadRequestEx("Este produto já está no carrinho");
             }
+
             item.setProduct(novo);
         }
 
@@ -124,15 +124,11 @@ public class CartItemService {
         return toResponse(item);
     }
 
-    // Busca item no carrinho
-    private CartItem findItemInCart(Integer id, Integer cartId) throws CartItemNotFoundEx {
-        return cartItemRepository.findByIdAndCartId(id,cartId)
-                .orElseThrow(()->new CartItemNotFoundEx("Item Cart Not Found"));
-    }
-
     // Busca carrinho ativo
-    private Cart findActiveCart(Integer cartId) throws CartNotFoundEx {
-        return cartRepository.findByIdAndAtivoTrue(cartId)
+    private Cart findActiveCart(Integer cartId, Integer userId, boolean isAdmin) throws CartNotFoundEx {
+        return (isAdmin
+                ? cartRepository.findByIdAndAtivoTrue(cartId)
+                : cartRepository.findByIdAndUserIdAndAtivoTrue(cartId, userId))
                 .orElseThrow(() -> new CartNotFoundEx("Cart Not Found"));
     }
 
@@ -144,20 +140,22 @@ public class CartItemService {
 
     }
 
-    // Busca item do carrinho pelo id
     @Transactional(readOnly = true)
-    public CartItemResponseDto getCartItemById(Integer id, Integer cartId) throws CartItemNotFoundEx {
-        return toResponse(findItemInCart(id,cartId));
-
+    public CartItemResponseDto getCartItemById(Integer id, Integer cartId, Integer userId, boolean isAdmin)
+            throws CartNotFoundEx, CartItemNotFoundEx {
+        return toResponse(findItemForUser(id, cartId, userId, isAdmin));
     }
 
     // Deleta um item do carrinho
     @Transactional
-    public void deleteCartItem(Integer id, Integer cartId) throws CartItemNotFoundEx, CartNotFoundEx {
-        CartItem cartItem = findItemInCart(id, cartId);
-        findActiveCart(cartId);
-        cartItemRepository.delete(cartItem);
+    public void deleteCartItem(Integer id, Integer cartId, Integer userId, boolean isAdmin) throws CartItemNotFoundEx, CartNotFoundEx {
+        cartItemRepository.delete(findItemForUser(id,cartId,userId,isAdmin));
+    }
 
+    private CartItem findItemForUser(Integer id, Integer cartId, Integer userId, boolean isAdmin) throws CartNotFoundEx, CartItemNotFoundEx {
+        findActiveCart(cartId, userId, isAdmin); // dono e carrinho ativo
+        return cartItemRepository.findByIdAndCartId(id, cartId)
+                .orElseThrow(() -> new CartItemNotFoundEx("Item do carrinho não encontrado"));
     }
 
     // Valida quantidade
@@ -177,7 +175,8 @@ public class CartItemService {
         return new CartItemResponseDto(
                 cartItem.getId(),
                 cartItem.getCart().getId(),
-                cartItem.getProduct(),
+                cartItem.getProduct().getId(),
+                cartItem.getProduct().getProduto(),
                 cartItem.getQuantidade(),
                 cartItem.getPrecoUnitario(),
                 cartItem.getSubtotal()

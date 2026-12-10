@@ -4,49 +4,50 @@ import com.br.ShopTech.database.model.Cart;
 import com.br.ShopTech.database.model.User;
 import com.br.ShopTech.database.repository.ICartRepository;
 import com.br.ShopTech.database.repository.IUserRepository;
-import com.br.ShopTech.dtoRequest.CartRequestDto;
 import com.br.ShopTech.dtoResponse.CartResponseDto;
 import com.br.ShopTech.exceptionAlreadyExists.CartAlreadyExistsEx;
+import com.br.ShopTech.exceptionNotFound.CartItemNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.CartNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.UserNotFoundEx;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
+
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class CartService {
 
-    private ICartRepository cartRepository;
-    private IUserRepository userRepository;
+    private final ICartRepository cartRepository;
+    private final IUserRepository userRepository;
 
     // Criar carrinho
     @Transactional
-    public CartResponseDto createCart(CartRequestDto dto) throws UserNotFoundEx, CartAlreadyExistsEx {
-        User user = userRepository.findByIdAndAtivoTrue(dto.getUserId())
+    public CartResponseDto createCart(Integer userId) throws UserNotFoundEx, CartAlreadyExistsEx {
+        User user = userRepository.findByIdAndAtivoTrue(userId)
                 .orElseThrow(() -> new UserNotFoundEx("User not found"));
 
         if(cartRepository.existsByUserIdAndAtivoTrue(user.getId())) {
             throw new CartAlreadyExistsEx("Cart already exists for this user");
         }
 
-        Cart cart = new Cart();
-        cart.setUser(user);
-        cart.setAtivo(true);
+        Cart cart = Cart.builder()
+                .user(user)
+                .ativo(true)
+                .build();
 
-        cart = cartRepository.save(cart);
-
-        return toResponse(cart);
+        return toResponse(cartRepository.save(cart));
     }
 
     // Alterar usuario do carrinho
     @Transactional
-    public CartResponseDto updateCart(CartRequestDto dto, Integer id) throws CartNotFoundEx, UserNotFoundEx, CartAlreadyExistsEx {
-        Cart cart = findActiveCart(id);
+    public CartResponseDto updateCart(Integer id, Integer userId,boolean isAdmin) throws CartNotFoundEx, UserNotFoundEx, CartAlreadyExistsEx, CartItemNotFoundEx {
+        Cart cart = findCartForUser(id,userId,isAdmin);
 
-        User user = userRepository.findByIdAndAtivoTrue(dto.getUserId())
+        User user = userRepository.findByIdAndAtivoTrue(userId)
                 .orElseThrow(()->new UserNotFoundEx("User Not Found"));
 
         if(cartRepository.existsByUserIdAndAtivoTrueAndIdNot(user.getId(),id)) {
@@ -59,9 +60,12 @@ public class CartService {
     }
 
     // Buscar um unico carrinho ativo
-    private Cart findActiveCart(Integer id) throws CartNotFoundEx {
-        return cartRepository.findByIdAndAtivoTrue(id)
-                .orElseThrow(() -> new CartNotFoundEx("Cart not found"));
+    private Cart findCartForUser(Integer id, Integer userId,boolean isAdmin) throws CartNotFoundEx, CartItemNotFoundEx {
+        Optional<Cart> found = isAdmin
+                ? cartRepository.findByIdAndAtivoTrue(id)
+                : cartRepository.findByUserIdAndAtivoTrue(userId);
+
+        return found.orElseThrow(() -> new CartItemNotFoundEx("Cart Not Found"));
     }
 
     // Buscar todos os carrinhos ativos
@@ -73,36 +77,37 @@ public class CartService {
 
     // Buscar carrinho ativo pelo Id
     @Transactional(readOnly = true)
-    public CartResponseDto findCartById(Integer id) throws CartNotFoundEx {
-        return toResponse(findActiveCart(id));
+    public CartResponseDto findCartById(Integer id, Integer userId,boolean isAdmin) throws CartNotFoundEx {
+        return toResponse(findCart(id, userId, isAdmin));
     }
 
     // Inativar Carrinho
     @Transactional
-    public void inativarCart(Integer id) throws CartNotFoundEx {
-        Cart cart = findActiveCart(id);
-
-        cart.setAtivo(false);
+    public void inativarCart(Integer id, Integer userId, boolean isAdmin) throws CartNotFoundEx {
+        findCart(id, userId, isAdmin).setAtivo(false);
     }
 
     // Buscar carrinho de usuario
+    private Cart findCart(Integer id, Integer userId, boolean isAdmin) throws CartNotFoundEx {
+        return (isAdmin
+                ? cartRepository.findByIdAndAtivoTrue(id)
+                : cartRepository.findByIdAndUserIdAndAtivoTrue(id, userId))
+                .orElseThrow(() -> new CartNotFoundEx("Cart not found"));
+    }
+
     @Transactional(readOnly = true)
-    public CartResponseDto findCartByUser(Integer userId) throws CartNotFoundEx, UserNotFoundEx {
-       userRepository.findByIdAndAtivoTrue(userId)
-               .orElseThrow(()->new UserNotFoundEx("User Not Found"));
-
-
-       Cart cart = cartRepository.findByUserIdAndAtivoTrue(userId)
-                .orElseThrow(()->new CartNotFoundEx("Cart Not Found for this user"));
-
-        return toResponse(cart);
+    public CartResponseDto findCartByUser(Integer userId) throws CartNotFoundEx {
+        return cartRepository.findByUserIdAndAtivoTrue(userId)
+                .map(this::toResponse)
+                .orElseThrow(() -> new CartNotFoundEx("Cart not found"));
     }
 
     // Expoe as informacoes do carrinho
     private CartResponseDto toResponse(Cart cart) {
         return new CartResponseDto(
                 cart.getId(),
-                cart.getUser().getId()
+                cart.getUser().getId(),
+                cart.getItems()
         );
     }
 }

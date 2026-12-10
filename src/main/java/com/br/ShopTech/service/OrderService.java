@@ -6,36 +6,34 @@ import com.br.ShopTech.database.repository.ICartRepository;
 import com.br.ShopTech.database.repository.IOrderRepository;
 import com.br.ShopTech.database.repository.IUserRepository;
 import com.br.ShopTech.dtoRequest.OrderRequestDto;
-import com.br.ShopTech.dtoResponse.CartItemResponseDto;
-import com.br.ShopTech.dtoResponse.OrderItemResponseDto;
 import com.br.ShopTech.dtoResponse.OrderResponseDto;
 import com.br.ShopTech.exceptionNotFound.BadRequestEx;
 import com.br.ShopTech.exceptionNotFound.CartNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.OrderNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.UserNotFoundEx;
-import lombok.AllArgsConstructor;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.List;
+
 
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class OrderService {
 
-    private IOrderRepository orderRepository;
-    private IUserRepository userRepository;
-    private ICartRepository cartRepository;
-    private ICartItemRepository cartItemRepository;
+    private final IOrderRepository orderRepository;
+    private final IUserRepository userRepository;
+    private final ICartRepository cartRepository;
+    private final ICartItemRepository cartItemRepository;
 
     @Transactional
-    public OrderResponseDto createOrder(OrderRequestDto dto) throws UserNotFoundEx, CartNotFoundEx {
-
-        User user = userRepository.findByIdAndAtivoTrue(dto.getUserId())
+    public OrderResponseDto createOrder(OrderRequestDto dto,Integer userId) throws UserNotFoundEx, CartNotFoundEx {
+        User user = userRepository.findByIdAndAtivoTrue(userId)
                 .orElseThrow(()-> new UserNotFoundEx("User not found"));
 
         Cart cart = cartRepository.findByUserIdAndAtivoTrue(dto.getUserId())
@@ -53,6 +51,7 @@ public class OrderService {
         for (CartItem cartItem : cart.getItems()) {
             OrderItem orderItem = new OrderItem();
             orderItem.setOrder(order);
+            orderItem.setProduct(cartItem.getProduct());
             orderItem.setNomeProduct(cartItem.getProduct().getProduto());
             orderItem.setPrecoUnitario(cartItem.getProduct().getPreco());
             orderItem.setQuantidade(cartItem.getQuantidade());
@@ -74,13 +73,13 @@ public class OrderService {
     }
 
     @Transactional
-    public OrderResponseDto cancelOrder(Integer id) throws OrderNotFoundEx {
-        Order order = findOrderById(id);
-
-        order.cancelar();
+    public OrderResponseDto cancelOrder(Integer id,Integer userId,boolean isAdmin) throws OrderNotFoundEx {
+        Order order = (isAdmin
+                ? orderRepository.findById(id)
+                : orderRepository.findByIdAndUserId(id, userId))
+                .orElseThrow(() -> new OrderNotFoundEx("Order not found"));
 
         return toResponse(order);
-
 
     }
 
@@ -94,8 +93,8 @@ public class OrderService {
     }
 
     @Transactional
-    public OrderResponseDto delieverOrder(Integer id) throws OrderNotFoundEx {
-        Order order = findOrderById(id);
+    public OrderResponseDto delieverOrder(Integer orderId) throws OrderNotFoundEx {
+        Order order = findOrderById(orderId);
 
         order.entregar();
 
@@ -111,13 +110,22 @@ public class OrderService {
     }
 
     @Transactional(readOnly = true)
-    public OrderResponseDto getOrderById(Integer id) throws OrderNotFoundEx {
-        return toResponse(findOrderById(id));
+    public OrderResponseDto getOrderById(Integer orderId, Integer userId, boolean isAdmin) throws OrderNotFoundEx {
+        Order order = (isAdmin
+                ? orderRepository.findById(orderId)
+                : orderRepository.findByIdAndUserId(orderId, userId))
+                .orElseThrow(() -> new OrderNotFoundEx("Order not found"));
 
+        return toResponse(order);
     }
 
-    private Order findOrderById(Integer id) throws OrderNotFoundEx {
-        return orderRepository.findById(id)
+    private Order findOrderById(Integer orderId) throws OrderNotFoundEx {
+        return orderRepository.findById(orderId)
+                .orElseThrow(()->new OrderNotFoundEx("Order Not Found"));
+
+    }
+    private Order findOrderByUserId(Integer orderId,Integer userId,boolean isAdmin) throws OrderNotFoundEx {
+        return orderRepository.findById(orderId)
                 .orElseThrow(()->new OrderNotFoundEx("Order Not Found"));
 
     }
@@ -133,6 +141,5 @@ public class OrderService {
 
         );
     }
-
 
 }

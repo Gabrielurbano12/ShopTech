@@ -1,5 +1,6 @@
 package com.br.ShopTech.database.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -30,5 +31,6 @@ public class Cart {
     private boolean ativo = true;
 
     @OneToMany(mappedBy = "cart")
+    @JsonIgnore
     private Set<CartItem> items =  new HashSet<>();
 }

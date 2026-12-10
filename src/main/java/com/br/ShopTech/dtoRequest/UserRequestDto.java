@@ -21,7 +21,5 @@ public class UserRequestDto {
     @Pattern(regexp = "^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$", message = "E-mail inválido")
     private String email;
 
-    @NotBlank(message = "O telefone é obrigatório")
-    @Pattern(regexp = "^\\d{11}$", message = "O telefone deve ter 11 dígitos (DDD + número)")
-    private String telefone;
+
 }
