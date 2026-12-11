@@ -9,6 +9,7 @@ import com.br.ShopTech.dtoRequest.LoginRequestDto;
 import com.br.ShopTech.dtoRequest.RegisterRequestDto;
 import com.br.ShopTech.dtoResponse.TokenResponseDto;
 import com.br.ShopTech.exceptionAlreadyExists.EmailAlreadyExistsEx;
+import com.br.ShopTech.exceptionTooManyRequests.TooManyLoginAttemptsEx;
 import enums.RoleTypeEnum;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -39,6 +40,7 @@ class AuthenticationServiceTest {
     @Mock private PasswordEncoder passwordEncoder;
     @Mock private AuthenticationManager authenticationManager;
     @Mock private TokenProvider tokenProvider;
+    @Mock private LoginAttemptService loginAttemptService;
 
     @InjectMocks
     private AuthenticationService authenticationService;
@@ -86,6 +88,8 @@ class AuthenticationServiceTest {
         TokenResponseDto resposta = authenticationService.login(new LoginRequestDto("fulano@teste.com", "senhaForte123"));
 
         assertThat(resposta.token()).isEqualTo("jwt-gerado");
+        verify(loginAttemptService).loginSucceeded("fulano@teste.com"); // zera o contador
+        verify(loginAttemptService, never()).loginFailed(any());
     }
 
     @Test
@@ -98,5 +102,18 @@ class AuthenticationServiceTest {
                 .isSameAs(original); // não é recriada: a causa original chega inteira ao log/handler
 
         verifyNoInteractions(tokenProvider);
+        verify(loginAttemptService).loginFailed("fulano@teste.com"); // falha contada
+        verify(loginAttemptService, never()).loginSucceeded(any());
+    }
+
+    @Test
+    @DisplayName("Login: e-mail bloqueado -> 429 SEM nem conferir a senha (nem a senha certa passa)")
+    void loginBlocked() {
+        doThrow(new TooManyLoginAttemptsEx(600)).when(loginAttemptService).checkNotBlocked("fulano@teste.com");
+
+        assertThatThrownBy(() -> authenticationService.login(new LoginRequestDto("fulano@teste.com", "senhaCerta123")))
+                .isInstanceOf(TooManyLoginAttemptsEx.class);
+
+        verifyNoInteractions(authenticationManager, tokenProvider);
     }
 }

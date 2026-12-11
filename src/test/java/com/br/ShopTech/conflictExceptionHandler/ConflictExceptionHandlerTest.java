@@ -18,6 +18,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.*;
 
 import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import com.br.ShopTech.exceptionTooManyRequests.TooManyLoginAttemptsEx;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -53,6 +55,9 @@ class ConflictExceptionHandlerTest {
 
         @GetMapping("/bad-credentials")
         void badCredentials() { throw new BadCredentialsException("Bad credentials"); }
+
+        @GetMapping("/too-many")
+        void tooMany() { throw new TooManyLoginAttemptsEx(840); }
 
         @GetMapping("/disabled")
         void disabled() { throw new DisabledException("User is disabled"); }
@@ -189,5 +194,15 @@ class ConflictExceptionHandlerTest {
 
         mockMvc.perform(post("/bad-request"))
                 .andExpect(status().isMethodNotAllowed());
+    }
+
+    @Test
+    @DisplayName("429: excesso de tentativas de login, com Retry-After dizendo quantos segundos esperar")
+    void tooManyLoginAttempts() throws Exception {
+        mockMvc.perform(get("/too-many"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().string("Retry-After", "840"))
+                .andExpect(jsonPath("$.status").value(429))
+                .andExpect(jsonPath("$.message").value("Too many login attempts. Try again later"));
     }
 }

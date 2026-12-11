@@ -13,6 +13,7 @@ import enums.RoleTypeEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -30,6 +31,7 @@ public class AuthenticationService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final TokenProvider tokenProvider;
+    private final LoginAttemptService loginAttemptService;
 
     @Value("${jwt.expiration}")
     private long expirationTime;
@@ -53,13 +55,23 @@ public class AuthenticationService {
                 .build());
     }
 
-    // Credenciais erradas -> o AuthenticationManager lança BadCredentialsException,
-    // que sobe sozinha até o ConflictExceptionHandler (401 "Invalid credentials").
-    // Não é preciso try/catch aqui.
     public TokenResponseDto login(LoginRequestDto dto) {
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(dto.getEmail(), dto.getPassword()));
+        // 1) E-mail bloqueado por excesso de falhas? -> 429, sem nem conferir a senha
+        loginAttemptService.checkNotBlocked(dto.getEmail());
 
+        Authentication authentication;
+        try {
+            authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(dto.getEmail(), dto.getPassword()));
+        } catch (BadCredentialsException e) {
+            // 2) Senha errada (ou e-mail inexistente): conta a falha e relança a MESMA exceção,
+            //    que segue até o ConflictExceptionHandler (401 "Invalid credentials")
+            loginAttemptService.loginFailed(dto.getEmail());
+            throw e;
+        }
+
+        // 3) Deu certo: zera o contador
+        loginAttemptService.loginSucceeded(dto.getEmail());
         return new TokenResponseDto(tokenProvider.gerarToken(authentication), expirationTime);
     }
 }
