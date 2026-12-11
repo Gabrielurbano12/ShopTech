@@ -43,6 +43,16 @@ public class CartController {
         return cartService.findAllCarts(pageable);
     }
 
+    // Buscar o carrinho ativo de QUEM ESTÁ LOGADO.
+    // O usuário vem do token (como no POST /orders), então não precisa saber o id do carrinho
+    // e não dá para ver o carrinho de outra pessoa.
+    // Obs.: "/me" não conflita com "/{id}": o Spring prefere o caminho literal ao com variável.
+    @GetMapping("/me")
+    @ResponseStatus(HttpStatus.OK)
+    public CartResponseDto getMyCart(@AuthenticationPrincipal User user) throws CartNotFoundEx {
+        return cartService.findCartByUser(user.getId());
+    }
+
     //  Buscar carrinho ativo pelo id
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
