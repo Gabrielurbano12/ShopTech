@@ -1,20 +1,14 @@
 package com.br.ShopTech.controller;
 
-import com.br.ShopTech.database.model.OrderItem;
 import com.br.ShopTech.database.model.User;
 import com.br.ShopTech.dtoResponse.OrderItemResponseDto;
-import com.br.ShopTech.exceptionNotFound.CartItemNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.OrderItemNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.OrderNotFoundEx;
-import com.br.ShopTech.exceptionNotFound.ProductNotFoundEx;
 import com.br.ShopTech.service.OrderItemService;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -30,11 +24,12 @@ public class OrderItemController {
     private final OrderItemService orderItemService;
 
 
-    @PreAuthorize("hasRole('ADMIN')")
+    // Dono do pedido ou admin (a checagem de dono fica no service, como nas outras rotas)
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public Page<OrderItemResponseDto> getOrderItems(Pageable pageable, @PathVariable Integer orderId) {
-        return orderItemService.findAllOrderItemsByOrderId(pageable, orderId);
+    public Page<OrderItemResponseDto> getOrderItems(Pageable pageable, @PathVariable Integer orderId,
+                                                    @AuthenticationPrincipal User user) throws OrderNotFoundEx {
+        return orderItemService.findAllOrderItemsByOrderId(pageable, orderId, user.getId(), user.isAdmin());
     }
 
     @GetMapping("/{id}")

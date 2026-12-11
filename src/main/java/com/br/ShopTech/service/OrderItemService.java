@@ -28,8 +28,18 @@ public class OrderItemService {
         return toResponse(findOrderItemForUser(id, orderId, userId, isAdmin));
     }
 
+    // Lista os itens de um pedido: o dono vê os do próprio pedido; admin vê de qualquer pedido.
+    // Pedido alheio ou inexistente -> 404 (não revela se o pedido de outra pessoa existe)
     @Transactional(readOnly = true)
-    public Page<OrderItemResponseDto> findAllOrderItemsByOrderId(Pageable pageable, Integer orderId) {
+    public Page<OrderItemResponseDto> findAllOrderItemsByOrderId(Pageable pageable, Integer orderId,
+                                                                 Integer userId, boolean isAdmin) throws OrderNotFoundEx {
+        boolean podeVer = isAdmin
+                ? orderRepository.existsById(orderId)
+                : orderRepository.findByIdAndUserId(orderId, userId).isPresent();
+        if (!podeVer) {
+            throw new OrderNotFoundEx("Order not found");
+        }
+
         return orderItemRepository.findByOrderId(pageable, orderId)
                 .map(this::toResponse);
     }

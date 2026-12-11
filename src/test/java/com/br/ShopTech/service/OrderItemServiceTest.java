@@ -16,7 +16,13 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -128,5 +134,52 @@ class OrderItemServiceTest {
 
         assertThatThrownBy(() -> orderItemService.getOrderItemById(ITEM_ID, PEDIDO_ID, DONO_ID, ADMIN))
                 .isInstanceOf(OrderItemNotFoundEx.class);
+    }
+
+    // ---------- Lista de itens do pedido (GET /orders/{orderId}/items) ----------
+
+    private static final Pageable PAGINA = PageRequest.of(0, 20);
+
+    @Test
+    @DisplayName("Lista: o dono vê os itens do próprio pedido")
+    void ownerCanListItems() throws Exception {
+        stubPedidoDoDono();
+        when(orderItemRepository.findByOrderId(PAGINA, PEDIDO_ID)).thenReturn(new PageImpl<>(List.of(item)));
+
+        Page<OrderItemResponseDto> itens = orderItemService.findAllOrderItemsByOrderId(PAGINA, PEDIDO_ID, DONO_ID, NAO_ADMIN);
+
+        assertThat(itens.getContent()).extracting(OrderItemResponseDto::id).containsExactly(ITEM_ID);
+    }
+
+    @Test
+    @DisplayName("Segurança: lista de itens de pedido ALHEIO -> 404, sem nem consultar os itens")
+    void otherUserCannotListItems() {
+        when(orderRepository.findByIdAndUserId(PEDIDO_ID, OUTRO_USUARIO_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> orderItemService.findAllOrderItemsByOrderId(PAGINA, PEDIDO_ID, OUTRO_USUARIO_ID, NAO_ADMIN))
+                .isInstanceOf(OrderNotFoundEx.class);
+
+        verifyNoInteractions(orderItemRepository);
+    }
+
+    @Test
+    @DisplayName("Lista: admin vê itens de qualquer pedido, sem checagem de dono")
+    void adminCanListAnyOrder() throws Exception {
+        when(orderRepository.existsById(PEDIDO_ID)).thenReturn(true);
+        when(orderItemRepository.findByOrderId(PAGINA, PEDIDO_ID)).thenReturn(new PageImpl<>(List.of(item)));
+
+        assertThat(orderItemService.findAllOrderItemsByOrderId(PAGINA, PEDIDO_ID, OUTRO_USUARIO_ID, ADMIN).getContent())
+                .hasSize(1);
+        verify(orderRepository, never()).findByIdAndUserId(anyInt(), anyInt());
+    }
+
+    @Test
+    @DisplayName("Lista: pedido inexistente -> 404 também para admin (em vez de lista vazia)")
+    void adminGetsNotFoundForMissingOrder() {
+        when(orderRepository.existsById(PEDIDO_ID)).thenReturn(false);
+
+        assertThatThrownBy(() -> orderItemService.findAllOrderItemsByOrderId(PAGINA, PEDIDO_ID, DONO_ID, ADMIN))
+                .isInstanceOf(OrderNotFoundEx.class);
+        verifyNoInteractions(orderItemRepository);
     }
 }
