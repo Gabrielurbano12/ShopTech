@@ -20,6 +20,13 @@ spring:
     # em vez de mantê-la (e a conexão com o banco) aberta durante toda a requisição.
     # Seguro porque os services convertem tudo em DTO dentro da transação.
     open-in-view: false
+  data:
+    web:
+      pageable:
+        # Listas paginadas viram { "content": [...], "page": { size, number, totalElements, totalPages } }
+        # em vez de expor o PageImpl inteiro (pageable, sort, first, last... repetidos).
+        # Formato estável recomendado pelo Spring Data; vale para todas as rotas que devolvem Page.
+        serialization-mode: via_dto
 jwt:
   expiration: ${JWT_EXPIRATION:900000}
   # Sem valor padrão de propósito: a aplicação não sobe sem a variável de ambiente JWT_KEY (fail-fast)
