@@ -27,7 +27,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public TokenResponseDto login(@RequestBody @Valid LoginRequestDto loginRequestDto) throws EmailAlreadyExistsEx {
+    public TokenResponseDto login(@RequestBody @Valid LoginRequestDto loginRequestDto) {
        return authenticationService.login(loginRequestDto);
     }
 }

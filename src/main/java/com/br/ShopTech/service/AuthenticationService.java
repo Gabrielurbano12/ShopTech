@@ -9,13 +9,10 @@ import com.br.ShopTech.dtoRequest.LoginRequestDto;
 import com.br.ShopTech.dtoRequest.RegisterRequestDto;
 import com.br.ShopTech.dtoResponse.TokenResponseDto;
 import com.br.ShopTech.exceptionAlreadyExists.EmailAlreadyExistsEx;
-import com.br.ShopTech.exceptionNotFound.BadRequestEx;
 import enums.RoleTypeEnum;
 import lombok.RequiredArgsConstructor;
-import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -54,22 +51,15 @@ public class AuthenticationService {
                 .roles(Set.of(role))
                 .password(passwordEncoder.encode(dto.getPassword()))
                 .build());
-
-        passwordEncoder.encode(dto.getPassword());
     }
 
-    public TokenResponseDto login(LoginRequestDto dto) throws EmailAlreadyExistsEx {
-        try {
-          Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(dto.getEmail(), dto.getPassword()));
-          String token = tokenProvider.gerarToken(authentication);
+    // Credenciais erradas -> o AuthenticationManager lança BadCredentialsException,
+    // que sobe sozinha até o ConflictExceptionHandler (401 "Invalid credentials").
+    // Não é preciso try/catch aqui.
+    public TokenResponseDto login(LoginRequestDto dto) {
+        Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(dto.getEmail(), dto.getPassword()));
 
-          return new TokenResponseDto(token, expirationTime);
-
-        }catch (BadCredentialsException e){
-            throw new BadCredentialsException("Incorrect email or password");
-
-        }catch (Exception e){
-            throw e;
-        }
+        return new TokenResponseDto(tokenProvider.gerarToken(authentication), expirationTime);
     }
 }

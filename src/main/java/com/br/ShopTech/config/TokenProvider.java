@@ -3,8 +3,11 @@ package com.br.ShopTech.config;
 
 import com.br.ShopTech.database.model.User;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
@@ -12,6 +15,7 @@ import org.springframework.stereotype.Component;
 import javax.crypto.SecretKey;
 import java.util.Date;
 
+@Slf4j
 @Component
 public class TokenProvider {
 
@@ -20,6 +24,18 @@ public class TokenProvider {
 
     @Value("${jwt.key}")
     private String key;
+
+    // Chave criada UMA vez, na inicialização
+    private SecretKey signingKey;
+
+    // Roda logo depois que o Spring injeta os @Value.
+    // Se a JWT_KEY for curta demais (< 32 bytes para HS256), Keys.hmacShaKeyFor lança
+    // WeakKeyException AQUI e a aplicação não sobe (fail-fast), em vez de cada
+    // requisição falhar em silêncio depois.
+    @PostConstruct
+    void init() {
+        this.signingKey = Keys.hmacShaKeyFor(key.getBytes());
+    }
 
     // Gerar um token.
     // O "subject" (dono do token) é o ID do usuário, e não o e-mail: o id nunca muda nem
@@ -40,20 +56,19 @@ public class TokenProvider {
                 .subject(subject)
                 .issuedAt(now)
                 .expiration(expiration)
-                .signWith(getSigninKey())
+                .signWith(signingKey)
                 .compact();
     }
 
-    private SecretKey getSigninKey() {
-        return Keys.hmacShaKeyFor(key.getBytes());
-    }
-
-    //Validar um token
+    // Validar um token.
+    // Captura SÓ os erros que significam "token ruim" (expirado, assinatura errada,
+    // malformado, vazio). Qualquer outra exceção é bug e deve aparecer no log, não virar "false".
     public boolean isTokenValid(String token) {
-        try{
+        try {
             getClaims(token);
             return true;
-        }catch (Exception e){
+        } catch (JwtException | IllegalArgumentException e) {
+            log.debug("Token JWT rejeitado: {}", e.getMessage());
             return false;
         }
     }
@@ -62,7 +77,7 @@ public class TokenProvider {
         //Validar assinatura
         //Validar expiracao
         return Jwts.parser()
-                .verifyWith(getSigninKey())
+                .verifyWith(signingKey)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();

@@ -14,6 +14,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import io.jsonwebtoken.security.WeakKeyException;
 
 class TokenProviderTest {
 
@@ -27,6 +28,7 @@ class TokenProviderTest {
         tokenProvider = new TokenProvider();
         ReflectionTestUtils.setField(tokenProvider, "key", KEY);
         ReflectionTestUtils.setField(tokenProvider, "expirationTime", 60_000L);
+        tokenProvider.init(); // o Spring chamaria sozinho (@PostConstruct); no teste chamamos à mão
     }
 
     private String gerarTokenPara(User user) {
@@ -84,5 +86,23 @@ class TokenProviderTest {
                 .compact();
 
         assertThat(tokenProvider.isTokenValid(forjado)).isFalse();
+    }
+
+    @Test
+    @DisplayName("Texto qualquer, vazio ou nulo não é token válido (e não lança exceção)")
+    void garbageIsInvalid() {
+        assertThat(tokenProvider.isTokenValid("isto-nao-e-um-jwt")).isFalse();
+        assertThat(tokenProvider.isTokenValid("")).isFalse();
+        assertThat(tokenProvider.isTokenValid(null)).isFalse();
+    }
+
+    @Test
+    @DisplayName("Fail-fast: chave JWT curta demais impede a aplicação de subir")
+    void weakKeyFailsAtStartup() {
+        TokenProvider comChaveFraca = new TokenProvider();
+        ReflectionTestUtils.setField(comChaveFraca, "key", "curta");
+
+        assertThatThrownBy(comChaveFraca::init)
+                .isInstanceOf(WeakKeyException.class);
     }
 }
