@@ -128,8 +128,10 @@ public class OrderItemService {
         order.setSubtotal(soma);
     }
 
+    // Itens só podem mudar enquanto o pedido não foi pago (status inicial CRIADO,
+    // o mesmo que Order.pagar() e Order.cancelar() usam como ponto de partida)
     private void validarPedidoEditavel(Order order) {
-        if (order.getStatusPedido() != StatusPedidoEnum.PENDENTE) {
+        if (order.getStatusPedido() != StatusPedidoEnum.CRIADO) {
             throw new BadRequestEx("Order cannot be changed");
         }
     }

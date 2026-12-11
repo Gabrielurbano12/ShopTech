@@ -16,6 +16,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import com.br.ShopTech.exceptionNotFound.BadRequestEx;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -58,11 +61,11 @@ class OrderItemServiceTest {
 
     @BeforeEach
     void setUp() {
+        // Pedido exatamente como o OrderService cria: new Order() nasce com status CRIADO.
+        // (Antes o teste forçava PENDENTE, um status que nada no sistema atribui,
+        //  e por isso escondia que a edição de itens nunca funcionava.)
         pedido = new Order();
         pedido.setId(PEDIDO_ID);
-        // O status não tem setter (de propósito, só muda por regra de negócio).
-        // No teste, forçamos PENDENTE, que é o status que o service aceita editar.
-        ReflectionTestUtils.setField(pedido, "statusPedido", StatusPedidoEnum.PENDENTE);
 
         Product product = new Product();
         product.setId(1);
@@ -105,6 +108,22 @@ class OrderItemServiceTest {
             assertThat(response.quantidade()).isEqualTo(3);
             assertThat(response.subtotal()).isEqualByComparingTo("60.00");
             assertThat(pedido.getSubtotal()).isEqualByComparingTo("60.00");
+        }
+
+        @ParameterizedTest
+        @EnumSource(value = StatusPedidoEnum.class, names = {"PAGO", "ENVIADO", "ENTREGUE", "CANCELADO"})
+        @DisplayName("Pedido que já saiu de CRIADO não pode ter itens alterados")
+        void cannotUpdateWhenOrderNotCreated(StatusPedidoEnum status) {
+            // O status não tem setter (de propósito); no teste, forçamos via reflexão
+            ReflectionTestUtils.setField(pedido, "statusPedido", status);
+            stubPedidoDoDono();
+            when(orderItemRepository.findByIdAndOrderId(ITEM_ID, PEDIDO_ID)).thenReturn(Optional.of(item));
+
+            assertThatThrownBy(() ->
+                    orderItemService.updateOrderItem(novaQuantidade(3), ITEM_ID, PEDIDO_ID, DONO_ID, NAO_ADMIN))
+                    .isInstanceOf(BadRequestEx.class)
+                    .hasMessage("Order cannot be changed");
+            assertThat(item.getQuantidade()).isEqualTo(2); // nada mudou
         }
 
         @Test
