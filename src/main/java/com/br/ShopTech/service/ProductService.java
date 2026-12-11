@@ -141,14 +141,9 @@ public class ProductService {
     }
 
     // Expoe as informacoes dos produtos
+    // Conversao centralizada no DTO
     private ProductResponseDto toResponse(Product product) {
-        return new ProductResponseDto(
-                product.getId(),
-                product.getProduto(),
-                product.getDescricao(),
-                product.getPreco(),
-                product.getCategorias()
-        );
+        return ProductResponseDto.from(product);
     }
 }
 

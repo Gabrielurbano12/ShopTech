@@ -103,7 +103,7 @@ class ProductServiceTest {
         // O que o service DEVOLVEU (id vem do mock)
         assertEquals(1, result.id());
         assertEquals("Halter", result.produto());
-        assertEquals("Halter de 10kg", result.descicao());
+        assertEquals("Halter de 10kg", result.descricao());
     }
 
     @Test
@@ -193,7 +193,7 @@ class ProductServiceTest {
 
         // E o DTO devolvido reflete a mudança
         assertEquals("Camiseta", result.produto());
-        assertEquals("Camiseta dry fit", result.descicao());
+        assertEquals("Camiseta dry fit", result.descricao());
         verify(productRepository).save(product);
     }
 
@@ -258,7 +258,7 @@ class ProductServiceTest {
 
         assertEquals(1, result.id());
         assertEquals("Halter", result.produto());
-        assertEquals("Halter de 10kg", result.descicao());
+        assertEquals("Halter de 10kg", result.descricao());
     }
 
     @Test

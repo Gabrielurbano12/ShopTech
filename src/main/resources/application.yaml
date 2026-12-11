@@ -16,6 +16,10 @@ spring:
       # Mudanças de estrutura em produção devem ser feitas de forma controlada (script revisado).
       ddl-auto: validate
     show-sql: false
+    # Fecha a sessão do Hibernate ao fim de cada método @Transactional do service,
+    # em vez de mantê-la (e a conexão com o banco) aberta durante toda a requisição.
+    # Seguro porque os services convertem tudo em DTO dentro da transação.
+    open-in-view: false
 jwt:
   expiration: ${JWT_EXPIRATION:900000}
   # Sem valor padrão de propósito: a aplicação não sobe sem a variável de ambiente JWT_KEY (fail-fast)

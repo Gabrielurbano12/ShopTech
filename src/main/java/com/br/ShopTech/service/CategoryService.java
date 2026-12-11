@@ -85,12 +85,9 @@ public class CategoryService {
     }
 
     //Expõe as informacoes das categorias
+    // Conversao centralizada no DTO
     private CategoryResponseDto toResponse(Category category) {
-        return new CategoryResponseDto(
-                category.getId(),
-                category.getCategoria(),
-                category.getDescricao()
-        );
+        return CategoryResponseDto.from(category);
     }
 
 }

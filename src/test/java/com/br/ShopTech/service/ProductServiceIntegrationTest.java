@@ -17,6 +17,8 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import tools.jackson.databind.json.JsonMapper;
+
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Set;
@@ -103,5 +105,22 @@ class ProductServiceIntegrationTest {
                     .extracting(Category::getCategoria)
                     .containsExactly("Gamer");
         });
+    }
+
+    @Test
+    @DisplayName("Resposta do produto vira JSON mesmo DEPOIS da transação fechar (sem depender do open-in-view)")
+    void productResponseSerializesOutsideTransaction() throws Exception {
+        Category perifericos = salvarCategoria("Periféricos");
+        Product product = salvarProduto(perifericos);
+
+        // O service abre e FECHA a transação; o DTO volta "solto", como chega ao controller
+        Object resposta = productService.findById(product.getId());
+
+        // É isto que o Spring MVC faz depois do controller: transformar a resposta em JSON
+        String json = JsonMapper.builder().build().writeValueAsString(resposta);
+
+        assertThat(json).contains("\"categoria\":\"Periféricos\"");
+        assertThat(json).contains("\"descricao\":\"Teclado simples\"");
+        assertThat(json).doesNotContain("descicao");
     }
 }

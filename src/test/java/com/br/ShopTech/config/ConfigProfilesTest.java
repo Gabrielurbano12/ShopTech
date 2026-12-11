@@ -44,6 +44,7 @@ class ConfigProfilesTest {
                 .isEqualTo("jdbc:mysql://db.empresa.com:3306/loja?sslMode=REQUIRED");
         assertThat(env.getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("validate");
         assertThat(env.getProperty("spring.jpa.show-sql")).isEqualTo("false");
+        assertThat(env.getProperty("spring.jpa.open-in-view")).isEqualTo("false");
     }
 
     @Test
