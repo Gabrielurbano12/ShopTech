@@ -93,7 +93,7 @@ public class OrderService {
     }
 
     @Transactional
-    public OrderResponseDto delieverOrder(Integer orderId) throws OrderNotFoundEx {
+    public OrderResponseDto deliverOrder(Integer orderId) throws OrderNotFoundEx {
         Order order = findOrderById(orderId);
 
         order.entregar();

@@ -58,10 +58,10 @@ public class OrderController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PatchMapping("/{id}/deliever")
+    @PatchMapping("/{id}/deliver")
     @ResponseStatus(HttpStatus.OK)
-    public OrderResponseDto delieverOrder(@PathVariable Integer id) throws OrderNotFoundEx {
-        return orderService.delieverOrder(id);
+    public OrderResponseDto deliverOrder(@PathVariable Integer id) throws OrderNotFoundEx {
+        return orderService.deliverOrder(id);
     }
 
 }
