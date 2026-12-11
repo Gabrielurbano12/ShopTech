@@ -2,9 +2,7 @@ package com.br.ShopTech.controller;
 
 import com.br.ShopTech.database.model.OrderItem;
 import com.br.ShopTech.database.model.User;
-import com.br.ShopTech.dtoRequest.OrderItemRequestDto;
 import com.br.ShopTech.dtoResponse.OrderItemResponseDto;
-import com.br.ShopTech.exceptionAlreadyExists.OrderItemAlreadyExistsEx;
 import com.br.ShopTech.exceptionNotFound.CartItemNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.OrderItemNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.OrderNotFoundEx;

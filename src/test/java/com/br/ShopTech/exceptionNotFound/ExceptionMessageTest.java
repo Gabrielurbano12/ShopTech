@@ -26,7 +26,6 @@ class ExceptionMessageTest {
                 CartAlreadyExistsEx::new,
                 CategoryAlreadyExistsEx::new,
                 EmailAlreadyExistsEx::new,
-                OrderItemAlreadyExistsEx::new,
                 ProductAlreadyExistsEx::new);
     }
 

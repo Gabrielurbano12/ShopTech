@@ -194,11 +194,5 @@ class DtoValidationTest {
             assertThat(camposInvalidos(new AlterarItemDto(-1, 0)))
                     .containsExactlyInAnyOrder("productId", "quantidade");
         }
-
-        @Test
-        @DisplayName("OrderItemRequestDto: productId negativo é recusado")
-        void orderItemProductIdPositive() {
-            assertThat(camposInvalidos(new OrderItemRequestDto(-5, 1))).containsExactly("productId");
-        }
     }
 }

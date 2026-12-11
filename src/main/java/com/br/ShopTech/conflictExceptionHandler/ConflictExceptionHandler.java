@@ -101,7 +101,6 @@ public class ConflictExceptionHandler {
 
     @ExceptionHandler({
             EmailAlreadyExistsEx.class,
-            OrderItemAlreadyExistsEx.class,
             CategoryAlreadyExistsEx.class,
             CartAlreadyExistsEx.class,
             ProductAlreadyExistsEx.class
