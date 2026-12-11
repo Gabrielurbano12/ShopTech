@@ -34,6 +34,7 @@ public class Order {
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     @JsonIgnore
+    @Builder.Default
     private Set<OrderItem> Items =  new HashSet<>();
 
     @Column(nullable = false, precision = 10, scale = 2)
@@ -46,6 +47,7 @@ public class Order {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     @Setter(AccessLevel.NONE)
+    @Builder.Default
     private StatusPedidoEnum statusPedido = StatusPedidoEnum.CRIADO;
 
     public void cancelar() {

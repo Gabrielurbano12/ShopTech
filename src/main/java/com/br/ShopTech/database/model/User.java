@@ -41,7 +41,7 @@ public class User implements UserDetails {
 
     // Proteção extra: mesmo que um User escape para uma resposta, o hash nunca vai para o JSON
     @JsonIgnore
-    @JoinColumn(nullable = false)
+    @Column(nullable = false) // @Column é para colunas comuns; @JoinColumn é só para relacionamentos
     private String password;
 
     @ManyToMany(fetch = FetchType.EAGER)
@@ -49,6 +49,7 @@ public class User implements UserDetails {
             joinColumns = @JoinColumn(name = "users_id"),
             inverseJoinColumns = @JoinColumn(name = "roles_id")
     )
+    @Builder.Default
     private Set<Roles> roles = new HashSet<>();
 
     @Override

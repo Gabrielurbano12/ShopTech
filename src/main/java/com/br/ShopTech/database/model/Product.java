@@ -34,6 +34,7 @@ public class Product {
             joinColumns = @JoinColumn(name="product_id"),
             inverseJoinColumns = @JoinColumn(name ="category_id")
     )
+    @Builder.Default
     private Set<Category> categorias =  new HashSet<>();
 
     @Builder.Default
