@@ -31,7 +31,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * próprio service. Sem a transação externa, cada chamada ao service abre e fecha a sua
  * própria transação, exatamente como numa requisição HTTP real.
  */
-@DataJpaTest
+// Banco H2 em memória nasce vazio: cria as tabelas a partir das entidades e apaga no fim.
+// (o application.yaml usa "validate", que só confere tabelas já existentes)
+@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
 @Import(ProductService.class)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 @DisplayName("ProductService - integração com o banco")

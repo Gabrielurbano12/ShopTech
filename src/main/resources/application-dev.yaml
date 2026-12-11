@@ -1,0 +1,13 @@
+# Profile de DESENVOLVIMENTO (ativado com SPRING_PROFILES_ACTIVE=dev).
+# Só contém o que muda em relação ao application.yaml; o resto é herdado de lá.
+# NÃO use este profile em produção.
+spring:
+  datasource:
+    # Banco local, sem SSL; cria o schema "tech" se ainda não existir
+    url: jdbc:mysql://localhost:3306/tech?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+  jpa:
+    hibernate:
+      # update: o Hibernate ajusta as tabelas sozinho conforme as entidades mudam (prático só no dev)
+      ddl-auto: update
+    # Mostra no console o SQL gerado, útil para aprender e depurar
+    show-sql: true

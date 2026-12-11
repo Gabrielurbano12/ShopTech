@@ -23,7 +23,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 
-@DataJpaTest
+// Banco H2 em memória nasce vazio: cria as tabelas a partir das entidades e apaga no fim.
+// (o application.yaml usa "validate", que só confere tabelas já existentes)
+@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
 @Import(CartItemService.class)
 @DisplayName("CartItemService - integração com o banco")
 class CartItemServiceIntegrationTest {
