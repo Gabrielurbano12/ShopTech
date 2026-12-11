@@ -25,6 +25,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -100,7 +101,7 @@ class OrderItemServiceTest {
         void ownerCanUpdate() throws Exception {
             stubPedidoDoDono();
             when(orderItemRepository.findByIdAndOrderId(ITEM_ID, PEDIDO_ID)).thenReturn(Optional.of(item));
-            when(orderItemRepository.findByOrderId(PEDIDO_ID)).thenReturn(Optional.of(item));
+            when(orderItemRepository.findByOrderId(PEDIDO_ID)).thenReturn(List.of(item));
 
             OrderItemResponseDto response =
                     orderItemService.updateOrderItem(novaQuantidade(3), ITEM_ID, PEDIDO_ID, DONO_ID, NAO_ADMIN);
@@ -159,7 +160,7 @@ class OrderItemServiceTest {
         @DisplayName("Admin altera item de qualquer pedido sem checagem de dono")
         void adminCanUpdateAnyOrder() throws Exception {
             when(orderItemRepository.findByIdAndOrderId(ITEM_ID, PEDIDO_ID)).thenReturn(Optional.of(item));
-            when(orderItemRepository.findByOrderId(PEDIDO_ID)).thenReturn(Optional.of(item));
+            when(orderItemRepository.findByOrderId(PEDIDO_ID)).thenReturn(List.of(item));
 
             OrderItemResponseDto response =
                     orderItemService.updateOrderItem(novaQuantidade(4), ITEM_ID, PEDIDO_ID, OUTRO_USUARIO_ID, ADMIN);
@@ -178,7 +179,7 @@ class OrderItemServiceTest {
         void ownerCanDelete() throws Exception {
             stubPedidoDoDono();
             when(orderItemRepository.findByIdAndOrderId(ITEM_ID, PEDIDO_ID)).thenReturn(Optional.of(item));
-            when(orderItemRepository.findByOrderId(PEDIDO_ID)).thenReturn(Optional.empty());
+            when(orderItemRepository.findByOrderId(PEDIDO_ID)).thenReturn(List.of());
 
             orderItemService.deleteOrderItem(ITEM_ID, PEDIDO_ID, DONO_ID, NAO_ADMIN);
 

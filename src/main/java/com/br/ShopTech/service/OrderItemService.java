@@ -96,10 +96,6 @@ public class OrderItemService {
     }
 
 
-    private OrderItem findOrderItemById(Integer id) throws OrderItemNotFoundEx {
-        return orderItemRepository.findById(id)
-                .orElseThrow(()->new OrderItemNotFoundEx("Order item not found"));
-    }
 
     // Única porta de entrada para buscar um item de pedido "em nome de" alguém.
     // Ordem dos parâmetros padronizada: (id do item, id do pedido, id do usuário, isAdmin)
