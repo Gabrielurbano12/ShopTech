@@ -37,12 +37,13 @@ public class CartItemController {
     }
 
     @PutMapping("/{id}")
-    public CartItemResponseDto updateItem(@PathVariable Integer cartId, @PathVariable Integer cartItemId, @RequestBody @Valid AlterarItemDto alterarItemDto, @AuthenticationPrincipal User user) throws CartItemNotFoundEx, CartNotFoundEx, BadRequestException {
-        return cartItemService.updateItem(cartId, cartItemId, alterarItemDto, user.getId(),isAdmin(user));
+    @ResponseStatus(HttpStatus.OK)
+    public CartItemResponseDto updateItem(@PathVariable Integer id, @PathVariable Integer cartId, @RequestBody @Valid AlterarItemDto alterarItemDto, @AuthenticationPrincipal User user) throws CartItemNotFoundEx, CartNotFoundEx, BadRequestException {
+        return cartItemService.updateItem(id, cartId, alterarItemDto, user.getId(), isAdmin(user));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping
+    @GetMapping("/all")
     @ResponseStatus(HttpStatus.OK)
     public Page<CartItemResponseDto> getAllItens(@PathVariable Integer cartId, Pageable pageable) {
         return cartItemService.getAllCartItens(cartId, pageable);

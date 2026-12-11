@@ -96,9 +96,9 @@ public class CartItemService {
 
     // Alterar um item
     @Transactional
-    public CartItemResponseDto updateItem(Integer cartId,Integer cartItemId, AlterarItemDto dto, Integer userId, boolean isAdmin) throws BadRequestException, CartItemNotFoundEx, CartNotFoundEx {
-        findItemForUser(cartId, userId,cartItemId,isAdmin);
-        CartItem item = findItemForUser(cartId,cartItemId,userId,isAdmin);
+    // Ordem dos parâmetros igual à dos outros métodos da classe: (id do item, id do carrinho, ...)
+    public CartItemResponseDto updateItem(Integer id, Integer cartId, AlterarItemDto dto, Integer userId, boolean isAdmin) throws BadRequestException, CartItemNotFoundEx, CartNotFoundEx {
+        CartItem item = findItemForUser(id, cartId, userId, isAdmin);
         // altarando o produto
         if (dto.productId() != null && !dto.productId().equals(item.getProduct().getId())) {
             Product novo = productRepository.findByIdAndAtivoTrue(dto.productId())
@@ -170,16 +170,8 @@ public class CartItemService {
         return precoUnitario.multiply(BigDecimal.valueOf(quantidade));
     }
 
-    // Expoe todas as informacoes do item carrinho
+    // Expoe as informacoes publicas do item carrinho (conversao centralizada no DTO)
     private CartItemResponseDto toResponse(CartItem cartItem) {
-        return new CartItemResponseDto(
-                cartItem.getId(),
-                cartItem.getCart().getId(),
-                cartItem.getProduct().getId(),
-                cartItem.getProduct().getProduto(),
-                cartItem.getQuantidade(),
-                cartItem.getPrecoUnitario(),
-                cartItem.getSubtotal()
-        );
+        return CartItemResponseDto.from(cartItem);
     }
 }

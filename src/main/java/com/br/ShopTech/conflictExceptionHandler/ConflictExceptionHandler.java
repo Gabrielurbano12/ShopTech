@@ -2,132 +2,131 @@ package com.br.ShopTech.conflictExceptionHandler;
 
 import com.br.ShopTech.exceptionAlreadyExists.*;
 import com.br.ShopTech.exceptionNotFound.*;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-import java.nio.file.AccessDeniedException;
+import java.util.stream.Collectors;
 
+/**
+ * Tratamento global de exceções: transforma cada exceção em um status HTTP correto
+ * e em um corpo padronizado {"message": ..., "status": ...}, sem expor detalhes internos.
+ */
+@Slf4j
 @RestControllerAdvice
 public class ConflictExceptionHandler {
 
-    @ExceptionHandler(EmailAlreadyExistsEx.class)
-    public ResponseEntity<ErrorResponse> handleEmailAlreayExists(EmailAlreadyExistsEx ex) {
-        ErrorResponse response = ErrorResponse.builder()
-                .message(ex.getMessage())
-                .status(HttpStatus.CONFLICT.value())
-                .build();
+    // ---------- 400 Bad Request: a requisição veio errada ----------
 
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    @ExceptionHandler({BadRequestEx.class, org.apache.coyote.BadRequestException.class})
+    public ResponseEntity<ErrorResponse> handleBadRequest(Exception ex) {
+        // As mensagens dessas exceções são escritas por nós, então é seguro devolvê-las
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
+
+    // @Valid falhou: devolve quais campos estão inválidos (ex.: "email: E-mail invalido")
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
+        String campos = ex.getBindingResult().getFieldErrors().stream()
+                .map(erro -> erro.getField() + ": " + erro.getDefaultMessage())
+                .sorted()
+                .collect(Collectors.joining("; "));
+        return build(HttpStatus.BAD_REQUEST, campos.isEmpty() ? "Invalid request" : campos);
+    }
+
+    // JSON malformado ou tipo errado no corpo (ex.: "quantidade": "abc")
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleUnreadableBody(HttpMessageNotReadableException ex) {
+        return build(HttpStatus.BAD_REQUEST, "Malformed request body");
+    }
+
+    // Tipo errado na URL (ex.: /orders/abc quando se espera um número)
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        return build(HttpStatus.BAD_REQUEST, "Invalid value for parameter '" + ex.getName() + "'");
+    }
+
+    // ---------- 401 / 403: autenticação e autorização ----------
+
+    // Mensagem única para senha errada, usuário inexistente ou inativo: não revela qual foi o motivo
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorResponse> handleAuthentication(AuthenticationException ex) {
+        return build(HttpStatus.UNAUTHORIZED, "Invalid credentials");
+    }
+
+    // @PreAuthorize negou o acesso (import correto: o do Spring Security, não o de java.nio)
     @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ErrorResponse> handleAccessDeniedException(AccessDeniedException ex) {
-        ErrorResponse response = ErrorResponse.builder()
-                .message(ex.getMessage())
-                .status(HttpStatus.FORBIDDEN.value())
-                .build();
-
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
-    }
-    @ExceptionHandler(OrderItemAlreadyExistsEx.class)
-    public ResponseEntity<ErrorResponse> handleOrderItemAlreadyExists(OrderItemAlreadyExistsEx ex) {
-        ErrorResponse response = ErrorResponse.builder()
-                .message(ex.getMessage())
-                .status(HttpStatus.CONFLICT.value())
-                .build();
-
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
-    }
-    @ExceptionHandler(CategoryAlreadyExistsEx.class)
-    public ResponseEntity<ErrorResponse> handleCategoriaAlreadyExists(CategoryAlreadyExistsEx ex) {
-        ErrorResponse response = ErrorResponse.builder()
-                .message(ex.getMessage())
-                .status(HttpStatus.CONFLICT.value())
-                .build();
-
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
-    }
-    @ExceptionHandler(CartAlreadyExistsEx.class)
-    public ResponseEntity<ErrorResponse> handleCartAlreadyExists(CartAlreadyExistsEx ex) {
-        ErrorResponse response = ErrorResponse.builder()
-                .message(ex.getMessage())
-                .status(HttpStatus.CONFLICT.value())
-                .build();
-
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
-    }
-    @ExceptionHandler(ProductAlreadyExistsEx.class)
-    public ResponseEntity<ErrorResponse> handleProductAlreadyExists(ProductAlreadyExistsEx ex) {
-        ErrorResponse response = ErrorResponse.builder()
-                .message(ex.getMessage())
-                .status(HttpStatus.CONFLICT.value())
-                .build();
-
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
-    }
-    @ExceptionHandler(UserNotFoundEx.class)
-    public ResponseEntity<ErrorResponse> handleUserNotFound(UserNotFoundEx ex) {
-        ErrorResponse response = ErrorResponse.builder()
-                .message(ex.getMessage())
-                .status(HttpStatus.NOT_FOUND.value())
-                .build();
-
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-    }
-    @ExceptionHandler(CategoryNotFoundEx.class)
-    public ResponseEntity<ErrorResponse> handleCategoriaNotFound(CategoryNotFoundEx ex) {
-        ErrorResponse response = ErrorResponse.builder()
-                .message(ex.getMessage())
-                .status(HttpStatus.NOT_FOUND.value())
-                .build();
-
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-    }
-    @ExceptionHandler(ProductNotFoundEx.class)
-    public ResponseEntity<ErrorResponse> handleProductNotFound(ProductNotFoundEx ex) {
-        ErrorResponse response = ErrorResponse.builder()
-                .message(ex.getMessage())
-                .status(HttpStatus.NOT_FOUND.value())
-                .build();
-
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-    }
-    @ExceptionHandler(CartNotFoundEx.class)
-    public ResponseEntity<ErrorResponse> handleCartNotFound(CartNotFoundEx ex) {
-        ErrorResponse response = ErrorResponse.builder()
-                .message(ex.getMessage())
-                .status(HttpStatus.NOT_FOUND.value())
-                .build();
-
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-    }
-    @ExceptionHandler(CartItemNotFoundEx.class)
-    public ResponseEntity<ErrorResponse> handleCartItemNotFound(CartItemNotFoundEx ex) {
-        ErrorResponse response = ErrorResponse.builder()
-                .message(ex.getMessage())
-                .status(HttpStatus.NOT_FOUND.value())
-                .build();
-
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-    }
-    @ExceptionHandler(OrderNotFoundEx.class)
-    public ResponseEntity<ErrorResponse> handleOrderNotFound(OrderNotFoundEx ex) {
-        ErrorResponse response = ErrorResponse.builder()
-                .message(ex.getMessage())
-                .status(HttpStatus.NOT_FOUND.value())
-                .build();
-
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-    }
-    @ExceptionHandler(OrderItemNotFoundEx.class)
-    public ResponseEntity<ErrorResponse> handleOrderItemNotFound(OrderItemNotFoundEx ex) {
-        ErrorResponse response = ErrorResponse.builder()
-                .message(ex.getMessage())
-                .status(HttpStatus.NOT_FOUND.value())
-                .build();
-
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException ex) {
+        return build(HttpStatus.FORBIDDEN, "Access denied");
     }
 
+    // ---------- 404 Not Found ----------
+
+    @ExceptionHandler({
+            UserNotFoundEx.class,
+            CategoryNotFoundEx.class,
+            ProductNotFoundEx.class,
+            CartNotFoundEx.class,
+            CartItemNotFoundEx.class,
+            OrderNotFoundEx.class,
+            OrderItemNotFoundEx.class
+    })
+    public ResponseEntity<ErrorResponse> handleNotFound(Exception ex) {
+        return build(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    // ---------- 409 Conflict ----------
+
+    @ExceptionHandler({
+            EmailAlreadyExistsEx.class,
+            OrderItemAlreadyExistsEx.class,
+            CategoryAlreadyExistsEx.class,
+            CartAlreadyExistsEx.class,
+            ProductAlreadyExistsEx.class
+    })
+    public ResponseEntity<ErrorResponse> handleAlreadyExists(Exception ex) {
+        return build(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    // O banco recusou a gravação (ex.: coluna unique). A mensagem original tem SQL: não vai ao cliente.
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrity(DataIntegrityViolationException ex) {
+        log.warn("Violação de integridade no banco: {}", ex.getMostSpecificCause().getMessage());
+        return build(HttpStatus.CONFLICT, "The operation conflicts with existing data");
+    }
+
+    // ---------- Rede de segurança: qualquer outra exceção ----------
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {
+        // Exceções do próprio Spring MVC (rota inexistente, método HTTP errado, etc.)
+        // já sabem o status certo: respeitamos esse status em vez de transformar tudo em 500
+        if (ex instanceof org.springframework.web.ErrorResponse springError) {
+            HttpStatusCode status = springError.getStatusCode();
+            return build(status, HttpStatus.valueOf(status.value()).getReasonPhrase());
+        }
+
+        // Erro inesperado de verdade: detalhes completos no log (para o desenvolvedor),
+        // mensagem neutra na resposta (para o cliente)
+        log.error("Erro inesperado", ex);
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error");
+    }
+
+    // Monta o corpo padrão uma vez só, em vez de repetir o builder em cada handler
+    private ResponseEntity<ErrorResponse> build(HttpStatusCode status, String message) {
+        ErrorResponse body = ErrorResponse.builder()
+                .message(message)
+                .status(status.value())
+                .build();
+        return ResponseEntity.status(status).body(body);
+    }
 }

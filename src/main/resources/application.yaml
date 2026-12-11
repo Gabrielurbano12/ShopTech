@@ -11,5 +11,6 @@ spring:
     show-sql: true
 jwt:
   expiration: ${JWT_EXPIRATION:900000}
-  key: ${JWT_KEY:mrLBN2odUnGD1debzhQlgpfx+TBY7N1A0irq3aECCIO5bjuOgTUYjulqnJqcGnnOK13FoPU3FfIxugvfr7uXhTvkiz59XgK/QKiN5eTDmE7pEv86gBYEp6Spf83KinVKX1RWu7YoWX7XCu/4O9duQOWK4jlE+VKxypR+0+QS3LC8/jSMw9sxSfCEq0jp5CKaBGCck7u71YwMKe/QKSx6PT9dw93w1s9wCmnMd/FZaptUjqFqzavhIXmhiS1GoPIpB/5L8Lyru9IK9pZnDAX/AZopn6kPZv6AAlwaLjREcMn6dfG/w8CL4EqN0vzKNJ5wOMAmAw7UdUZAb9R7A1PO5A}}
+  # Sem valor padrão de propósito: a aplicação não sobe sem a variável de ambiente JWT_KEY (fail-fast)
+  key: ${JWT_KEY}
 

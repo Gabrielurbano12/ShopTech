@@ -13,6 +13,7 @@ import lombok.*;
 public class OrderItemRequestDto {
 
     @NotNull
+    @Positive
     private Integer productId;
 
     @NotNull

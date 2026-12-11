@@ -39,6 +39,8 @@ public class User implements UserDetails {
     @CreationTimestamp
     private LocalDateTime dataCadastro;
 
+    // Proteção extra: mesmo que um User escape para uma resposta, o hash nunca vai para o JSON
+    @JsonIgnore
     @JoinColumn(nullable = false)
     private String password;
 
@@ -78,6 +80,12 @@ public class User implements UserDetails {
     @Override
     public boolean isCredentialsNonExpired() {
         return UserDetails.super.isCredentialsNonExpired();
+    }
+
+    // Liga o "ativo" do sistema ao Spring Security: usuário inativado não faz login nem usa token
+    @Override
+    public boolean isEnabled() {
+        return ativo;
     }
 
 }

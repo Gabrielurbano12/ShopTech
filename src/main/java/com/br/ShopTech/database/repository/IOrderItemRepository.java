@@ -18,5 +18,5 @@ public interface IOrderItemRepository extends JpaRepository<OrderItem, Integer> 
 
    Optional<OrderItem>findByOrderId(Integer orderId);
 
-   Optional<OrderItem> findByIdAndOrderId(Integer orderId, Integer userId);
+   Optional<OrderItem> findByIdAndOrderId(Integer id, Integer orderId);
 }

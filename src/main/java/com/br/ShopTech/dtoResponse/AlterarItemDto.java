@@ -1,9 +1,11 @@
 package com.br.ShopTech.dtoResponse;
 
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
+// Os dois campos são opcionais (o service só altera o que vier preenchido),
+// mas, se vierem, precisam ser positivos
 public record AlterarItemDto(
-       @NotNull Integer productId,
-       Integer quantidade
+       @Positive Integer productId,
+       @Positive Integer quantidade
 ) {
 }

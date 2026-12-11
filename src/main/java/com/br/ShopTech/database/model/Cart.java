@@ -30,7 +30,8 @@ public class Cart {
     @Builder.Default
     private boolean ativo = true;
 
+    @Builder.Default
     @OneToMany(mappedBy = "cart")
     @JsonIgnore
-    private Set<CartItem> items =  new HashSet<>();
+    private Set<CartItem> itens =  new HashSet<>();
 }

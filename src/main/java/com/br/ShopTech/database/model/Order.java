@@ -51,7 +51,7 @@ public class Order {
     public void cancelar() {
         if(this.statusPedido != StatusPedidoEnum.CRIADO
         && this.statusPedido != StatusPedidoEnum.PAGO) {
-            throw new BadRequestEx("Pedido criado ou pago pode ser cancelado");
+            throw new BadRequestEx("Somente pedido criado ou pago pode ser cancelado");
         }
         this.statusPedido = StatusPedidoEnum.CANCELADO;
     }

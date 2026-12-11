@@ -17,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -58,8 +57,8 @@ public class OrderItemService {
     }
 
     @Transactional
-    public OrderItemResponseDto updateOrderItem(OrderItemRequestDto dto, Integer id,Integer userId,Integer orderId,boolean isAdmin) throws OrderItemNotFoundEx,CartItemNotFoundEx {
-        OrderItem orderItem = findOrderItemForUser(id,userId,orderId,isAdmin);
+    public OrderItemResponseDto updateOrderItem(OrderItemRequestDto dto, Integer id, Integer orderId, Integer userId, boolean isAdmin) throws OrderItemNotFoundEx, OrderNotFoundEx {
+        OrderItem orderItem = findOrderItemForUser(id, orderId, userId, isAdmin);
 
         validarPedidoEditavel(orderItem.getOrder());
 
@@ -72,8 +71,8 @@ public class OrderItemService {
     }
 
     @Transactional
-    public void deleteOrderItem(Integer id,Integer userId,Integer orderId,boolean isAdmin) throws OrderItemNotFoundEx, CartItemNotFoundEx {
-        OrderItem orderItem = findOrderItemForUser(id,userId,orderId,isAdmin);
+    public void deleteOrderItem(Integer id, Integer orderId, Integer userId, boolean isAdmin) throws OrderItemNotFoundEx, OrderNotFoundEx {
+        OrderItem orderItem = findOrderItemForUser(id, orderId, userId, isAdmin);
 
         validarPedidoEditavel(orderItem.getOrder());
 
@@ -86,18 +85,7 @@ public class OrderItemService {
     @Transactional(readOnly = true)
     public OrderItemResponseDto getOrderItemById(Integer id, Integer orderId, Integer userId, boolean isAdmin)
             throws OrderItemNotFoundEx, OrderNotFoundEx {
-
-        // 1. o pedido é deste usuário?
-        if (!isAdmin) {
-            orderRepository.findByIdAndUserId(orderId, userId)
-                    .orElseThrow(() -> new OrderNotFoundEx("Order not found"));
-        }
-
-        // 2. o item é deste pedido?
-        OrderItem item = orderItemRepository.findByIdAndOrderId(id, orderId)
-                .orElseThrow(() -> new OrderItemNotFoundEx("Order item not found"));
-
-        return toResponse(item);
+        return toResponse(findOrderItemForUser(id, orderId, userId, isAdmin));
     }
 
 
@@ -113,13 +101,20 @@ public class OrderItemService {
                 .orElseThrow(()->new OrderItemNotFoundEx("Order Item Not Found"));
     }
 
-    private OrderItem findOrderItemForUser(Integer id, Integer cartId, Integer userId, boolean isAdmin)
-            throws OrderItemNotFoundEx {
-        Optional<OrderItem> found = isAdmin
-                ? orderItemRepository.findById(id)
-                : orderItemRepository.findByIdAndOrderId(cartId, userId);
+    // Única porta de entrada para buscar um item de pedido "em nome de" alguém.
+    // Ordem dos parâmetros padronizada: (id do item, id do pedido, id do usuário, isAdmin)
+    private OrderItem findOrderItemForUser(Integer id, Integer orderId, Integer userId, boolean isAdmin)
+            throws OrderItemNotFoundEx, OrderNotFoundEx {
 
-        return found.orElseThrow(() -> new OrderItemNotFoundEx("Item do pedido não encontrado"));
+        // 1. o pedido é deste usuário? (admin pode mexer em qualquer pedido)
+        if (!isAdmin) {
+            orderRepository.findByIdAndUserId(orderId, userId)
+                    .orElseThrow(() -> new OrderNotFoundEx("Order not found"));
+        }
+
+        // 2. o item é deste pedido? (vale também para admin: impede misturar item e pedido na URL)
+        return orderItemRepository.findByIdAndOrderId(id, orderId)
+                .orElseThrow(() -> new OrderItemNotFoundEx("Order item not found"));
     }
 
     private BigDecimal calcularSubtotal(BigDecimal precoUnitario, Integer quantidade) {
@@ -139,15 +134,9 @@ public class OrderItemService {
         }
     }
 
+    // Conversao centralizada no DTO
     private OrderItemResponseDto toResponse(OrderItem orderItem){
-        return new OrderItemResponseDto(
-                orderItem.getId(),
-                orderItem.getProduct().getId(),
-                orderItem.getNomeProduct(),
-                orderItem.getPrecoUnitario(),
-                orderItem.getQuantidade(),
-                orderItem.getSubtotal()
-        );
+        return OrderItemResponseDto.from(orderItem);
     }
 
 }

@@ -19,7 +19,9 @@ public class LoginRequestDto {
     @Pattern(regexp = "^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$", message = "E-mail inválido")
     private String email;
 
+    // Sem @Size(min) aqui de propósito: usuários antigos com senha curta precisam continuar logando
     @NotBlank
+    @ToString.Exclude // nunca imprimir a senha em logs
     private String password;
 
 
