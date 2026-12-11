@@ -20,7 +20,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Objects;
 
 @RestController
 @RequiredArgsConstructor
@@ -37,12 +36,13 @@ public class CartItemController {
     }
 
     @PutMapping("/{id}")
-    public CartItemResponseDto updateItem(@PathVariable Integer cartId, @PathVariable Integer cartItemId, @RequestBody @Valid AlterarItemDto alterarItemDto, @AuthenticationPrincipal User user) throws CartItemNotFoundEx, CartNotFoundEx, BadRequestException {
-        return cartItemService.updateItem(cartId, cartItemId, alterarItemDto, user.getId(),isAdmin(user));
+    @ResponseStatus(HttpStatus.OK)
+    public CartItemResponseDto updateItem(@PathVariable Integer id, @PathVariable Integer cartId, @RequestBody @Valid AlterarItemDto alterarItemDto, @AuthenticationPrincipal User user) throws CartItemNotFoundEx, CartNotFoundEx, BadRequestException {
+        return cartItemService.updateItem(id, cartId, alterarItemDto, user.getId(), user.isAdmin());
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping
+    @GetMapping("/all")
     @ResponseStatus(HttpStatus.OK)
     public Page<CartItemResponseDto> getAllItens(@PathVariable Integer cartId, Pageable pageable) {
         return cartItemService.getAllCartItens(cartId, pageable);
@@ -52,19 +52,15 @@ public class CartItemController {
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public CartItemResponseDto getItemById(@PathVariable Integer id,@PathVariable Integer cartId, @AuthenticationPrincipal User user) throws CartItemNotFoundEx, CartNotFoundEx {
-        return cartItemService.getCartItemById(id,cartId,user.getId(),isAdmin(user));
+        return cartItemService.getCartItemById(id,cartId,user.getId(),user.isAdmin());
 
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteItem(@PathVariable Integer id, @PathVariable Integer cartId, @AuthenticationPrincipal User user) throws CartItemNotFoundEx, CartNotFoundEx {
-        cartItemService.deleteCartItem(id,cartId, user.getId(),isAdmin(user));
+        cartItemService.deleteCartItem(id,cartId, user.getId(),user.isAdmin());
     }
 
-    private boolean isAdmin(User user) {
-        return user.getAuthorities().stream()
-                .anyMatch(a -> Objects.equals(a.getAuthority(), "ROLE_ADMIN"));
-    }
 
 }

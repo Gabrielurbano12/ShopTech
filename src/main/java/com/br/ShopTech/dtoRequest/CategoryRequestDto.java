@@ -2,6 +2,7 @@ package com.br.ShopTech.dtoRequest;
 
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.*;
 
 @Getter
@@ -13,8 +14,10 @@ import lombok.*;
 public class CategoryRequestDto {
 
     @NotBlank
+    @Size(max = 255)
     private String categoria;
 
     @NotBlank
+    @Size(max = 255)
     private String descricao;
 }

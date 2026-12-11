@@ -36,7 +36,7 @@ public class ProductService {
     public ProductResponseDto createProduct(ProductRequestDto dto) throws BadRequestException, ProductAlreadyExistsEx, CategoryNotFoundEx {
         // Garante que produto seja novo
         if (productRepository.existsByProdutoAndAtivoTrue(dto.getProduto())) {
-            throw new ProductAlreadyExistsEx("Produto já existe");
+            throw new ProductAlreadyExistsEx("Product already exists");
         }
 
         // Valida e busca as categorias informadas no DTO
@@ -56,15 +56,15 @@ public class ProductService {
         return toResponse(product);
     }
 
-    // Metodo que altera produto cadastrado
-    @Transactional(readOnly = true)
+    // Metodo que altera produto cadastrado (escreve no banco: NÃO pode ser readOnly)
+    @Transactional
     public ProductResponseDto updateProduct(ProductRequestDto dto, Integer id) throws BadRequestException, ProductNotFoundEx, CategoryNotFoundEx, ProductAlreadyExistsEx, CategoryAlreadyExistsEx {
         // Busca produto pelo id
         Product product = findActiveProduct(id);
 
         // Garante que nao exista dois produtos iguais
         if (productRepository.existsByProdutoAndAtivoTrueAndIdNot(dto.getProduto(), id)) {
-            throw new ProductAlreadyExistsEx("Já existe outro produto com este nome");
+            throw new ProductAlreadyExistsEx("Another product with this name already exists");
         }
 
         // Valida e busca as categorias informadas no DTO
@@ -81,9 +81,10 @@ public class ProductService {
 
     }
 
-    // Garante fluxo na hora de atribuir uma lista de categorias ao produto
-    @Transactional(readOnly = true)
-    private Set<Category>resolveCategories(List<ItensCategoryDto> itens) throws BadRequestException, CategoryNotFoundEx {
+    // Garante fluxo na hora de atribuir uma lista de categorias ao produto.
+    // Sem @Transactional: em método private o Spring ignora a anotação; ele roda
+    // dentro da transação de quem o chamou (createProduct / updateProduct).
+    private Set<Category> resolveCategories(List<ItensCategoryDto> itens) throws BadRequestException, CategoryNotFoundEx {
 
         // Garante que produto tenha ao menos uma categoria
         if (itens == null || itens.isEmpty()) {
@@ -105,7 +106,7 @@ public class ProductService {
                     .map(Category::getId)
                     .collect(Collectors.toSet());
             ids.removeAll(achados);
-            throw new CategoryNotFoundEx("Categorias não encontradas ou inativas: " + ids);
+            throw new CategoryNotFoundEx("Categories not found or inactive: " + ids);
         }
         return new HashSet<>(encontradas);
 
@@ -114,7 +115,7 @@ public class ProductService {
     // Busca um unico produto ativo pelo id (uso interno); inativo é tratado como inexistente
     private Product findActiveProduct(Integer id) {
         return productRepository.findByIdAndAtivoTrue(id)
-                .orElseThrow(()->new ProductNotFoundEx("Product Not Found"));
+                .orElseThrow(()->new ProductNotFoundEx("Product not found"));
     }
 
     // Metodo que busca produto pelo id e devolve DTO
@@ -140,14 +141,9 @@ public class ProductService {
     }
 
     // Expoe as informacoes dos produtos
+    // Conversao centralizada no DTO
     private ProductResponseDto toResponse(Product product) {
-        return new ProductResponseDto(
-                product.getId(),
-                product.getProduto(),
-                product.getDescricao(),
-                product.getPreco(),
-                product.getCategorias()
-        );
+        return ProductResponseDto.from(product);
     }
 }
 

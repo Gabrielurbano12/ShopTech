@@ -39,23 +39,30 @@ public class User implements UserDetails {
     @CreationTimestamp
     private LocalDateTime dataCadastro;
 
-    @JoinColumn(nullable = false)
+    // Proteção extra: mesmo que um User escape para uma resposta, o hash nunca vai para o JSON
+    @JsonIgnore
+    @Column(nullable = false) // @Column é para colunas comuns; @JoinColumn é só para relacionamentos
     private String password;
-
-    @OneToOne
-    @JoinColumn(name="cart_id")
-    private Cart cart;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "users_roles",
             joinColumns = @JoinColumn(name = "users_id"),
             inverseJoinColumns = @JoinColumn(name = "roles_id")
     )
+    @Builder.Default
     private Set<Roles> roles = new HashSet<>();
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return roles;
+    }
+
+    // "Este usuário é administrador?" é uma pergunta sobre o próprio usuário,
+    // então a resposta mora aqui (antes era copiada em 4 controllers).
+    @JsonIgnore
+    public boolean isAdmin() {
+        return getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
     }
 
     @Override
@@ -78,6 +85,12 @@ public class User implements UserDetails {
     @Override
     public boolean isCredentialsNonExpired() {
         return UserDetails.super.isCredentialsNonExpired();
+    }
+
+    // Liga o "ativo" do sistema ao Spring Security: usuário inativado não faz login nem usa token
+    @Override
+    public boolean isEnabled() {
+        return ativo;
     }
 
 }

@@ -30,7 +30,7 @@ public class UserService {
         // Verifica se o email ja esta cadastrado a um usuario
         if (!Objects.equals(user.getEmail(), userDto.getEmail())
                 && userRepository.existsByEmail(userDto.getEmail())) {
-            throw new EmailAlreadyExistsEx("Email already exists");
+            throw new EmailAlreadyExistsEx("Email already in use");
         }
 
         // Método na qual usuário consegue alterar nome, email e telefone

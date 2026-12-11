@@ -21,7 +21,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Objects;
 
 
 @RequiredArgsConstructor
@@ -43,11 +42,7 @@ public class OrderItemController {
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public OrderItemResponseDto getOrderItem(@PathVariable Integer id,@PathVariable Integer orderId,@AuthenticationPrincipal User user) throws OrderItemNotFoundEx, OrderNotFoundEx {
-        return orderItemService.getOrderItemById(id,orderId,user.getId(),isAdmin(user));
+        return orderItemService.getOrderItemById(id,orderId,user.getId(),user.isAdmin());
     }
 
-    private boolean isAdmin(User user) {
-        return user.getAuthorities().stream()
-                .anyMatch(a -> Objects.equals(a.getAuthority(), "ROLE_ADMIN"));
-    }
 }

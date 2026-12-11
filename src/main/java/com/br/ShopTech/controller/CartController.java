@@ -5,7 +5,6 @@ import com.br.ShopTech.database.model.User;
 import com.br.ShopTech.dtoRequest.CartRequestDto;
 import com.br.ShopTech.dtoResponse.CartResponseDto;
 import com.br.ShopTech.exceptionAlreadyExists.CartAlreadyExistsEx;
-import com.br.ShopTech.exceptionNotFound.CartItemNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.CartNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.UserNotFoundEx;
 import com.br.ShopTech.service.CartService;
@@ -19,7 +18,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Objects;
 
 
 @RestController
@@ -49,32 +47,31 @@ public class CartController {
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public CartResponseDto getCartById(@PathVariable Integer id ,@AuthenticationPrincipal User user) throws CartNotFoundEx {
-        return cartService.findCartById(id,user.getId(),isAdmin(user));
+        return cartService.findCartById(id,user.getId(),user.isAdmin());
     }
 
-    // Buscar carrinho ativo pelo usuario
+    // Buscar carrinho ativo de um usuario especifico, responsabilidade de administradores
+    // O usuario buscado vem da URL; quem esta logado (o admin) nao interessa aqui
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/user/{userId}")
     @ResponseStatus(HttpStatus.OK)
-    public CartResponseDto getCartByUserId(@AuthenticationPrincipal User user) throws CartNotFoundEx {
-        return cartService.findCartByUser(user.getId());
+    public CartResponseDto getCartByUserId(@PathVariable Integer userId) throws CartNotFoundEx {
+        return cartService.findCartByUser(userId);
     }
 
-    // Alterar carrinho
+    // Transferir carrinho para outro usuario, responsabilidade de administradores
+    // Corpo: {"userId": <id do novo dono>}
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
-    @ResponseStatus(HttpStatus.CREATED)
-    public CartResponseDto updateCart(@PathVariable Integer id, @AuthenticationPrincipal User user) throws UserNotFoundEx, CartNotFoundEx, CartAlreadyExistsEx, CartItemNotFoundEx {
-        return cartService.updateCart(id, user.getId(),isAdmin(user));
+    @ResponseStatus(HttpStatus.OK)
+    public CartResponseDto transferCart(@PathVariable Integer id, @RequestBody @Valid CartRequestDto dto) throws UserNotFoundEx, CartNotFoundEx, CartAlreadyExistsEx {
+        return cartService.transferCart(id, dto.getUserId());
     }
 
     // Inativar carrinho
     @PatchMapping("/{id}/inativar")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void inativar(@PathVariable Integer id,@AuthenticationPrincipal User user) throws CartNotFoundEx {
-        cartService.inativarCart(id,user.getId(),isAdmin(user));
-    }
-    private boolean isAdmin(User user) {
-        return user.getAuthorities().stream()
-                .anyMatch(a -> Objects.equals(a.getAuthority(), "ROLE_ADMIN"));
+        cartService.inativarCart(id,user.getId(),user.isAdmin());
     }
 }

@@ -1,0 +1,126 @@
+package com.br.ShopTech.service;
+
+import com.br.ShopTech.database.model.Category;
+import com.br.ShopTech.database.model.Product;
+import com.br.ShopTech.database.repository.ICategoryRepository;
+import com.br.ShopTech.database.repository.IProductRepository;
+import com.br.ShopTech.dtoRequest.ItensCategoryDto;
+import com.br.ShopTech.dtoRequest.ProductRequestDto;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import tools.jackson.databind.json.JsonMapper;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Teste de integração SEM transação externa (NOT_SUPPORTED).
+ *
+ * Por padrão o @DataJpaTest envolve cada teste numa transação. O service "entraria" nela
+ * e herdaria a configuração dela, escondendo problemas na anotação @Transactional do
+ * próprio service. Sem a transação externa, cada chamada ao service abre e fecha a sua
+ * própria transação, exatamente como numa requisição HTTP real.
+ */
+// Banco H2 em memória nasce vazio: cria as tabelas a partir das entidades e apaga no fim.
+// (o application.yaml usa "validate", que só confere tabelas já existentes)
+@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
+@Import(ProductService.class)
+@Transactional(propagation = Propagation.NOT_SUPPORTED)
+@DisplayName("ProductService - integração com o banco")
+class ProductServiceIntegrationTest {
+
+    @Autowired
+    private ProductService productService;
+
+    @Autowired
+    private IProductRepository productRepository;
+
+    @Autowired
+    private ICategoryRepository categoryRepository;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
+
+    // Sem transação externa não há rollback automático: limpamos o banco à mão
+    @AfterEach
+    void limparBanco() {
+        productRepository.deleteAll();
+        categoryRepository.deleteAll();
+    }
+
+    private Category salvarCategoria(String nome) {
+        Category category = new Category();
+        category.setCategoria(nome);
+        category.setDescricao("Descrição de " + nome);
+        category.setAtivo(true);
+        return categoryRepository.save(category);
+    }
+
+    private Product salvarProduto(Category category) {
+        Product product = new Product();
+        product.setProduto("Teclado");
+        product.setDescricao("Teclado simples");
+        product.setPreco(new BigDecimal("100.00"));
+        product.setCategorias(Set.of(category));
+        product.setAtivo(true);
+        return productRepository.save(product);
+    }
+
+    @Test
+    @DisplayName("Deve GRAVAR no banco as alterações do produto (nome, descrição, preço e categorias)")
+    void shouldPersistProductUpdate() throws Exception {
+        Category perifericos = salvarCategoria("Periféricos");
+        Category gamer = salvarCategoria("Gamer");
+        Product product = salvarProduto(perifericos);
+
+        ProductRequestDto dto = new ProductRequestDto(
+                "Teclado Mecânico",
+                "Teclado mecânico RGB",
+                new BigDecimal("349.90"),
+                List.of(new ItensCategoryDto(gamer.getId())));
+
+        productService.updateProduct(dto, product.getId());
+
+        // Busca de novo no banco, numa transação NOVA: só vê o que foi realmente gravado.
+        // A leitura fica dentro da transação porque "categorias" é lazy (carregada sob demanda
+        // e só enquanto a sessão do Hibernate está aberta).
+        new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+            Product doBanco = productRepository.findById(product.getId()).orElseThrow();
+            assertThat(doBanco.getProduto()).isEqualTo("Teclado Mecânico");
+            assertThat(doBanco.getDescricao()).isEqualTo("Teclado mecânico RGB");
+            assertThat(doBanco.getPreco()).isEqualByComparingTo("349.90");
+            assertThat(doBanco.getCategorias())
+                    .extracting(Category::getCategoria)
+                    .containsExactly("Gamer");
+        });
+    }
+
+    @Test
+    @DisplayName("Resposta do produto vira JSON mesmo DEPOIS da transação fechar (sem depender do open-in-view)")
+    void productResponseSerializesOutsideTransaction() throws Exception {
+        Category perifericos = salvarCategoria("Periféricos");
+        Product product = salvarProduto(perifericos);
+
+        // O service abre e FECHA a transação; o DTO volta "solto", como chega ao controller
+        Object resposta = productService.findById(product.getId());
+
+        // É isto que o Spring MVC faz depois do controller: transformar a resposta em JSON
+        String json = JsonMapper.builder().build().writeValueAsString(resposta);
+
+        assertThat(json).contains("\"categoria\":\"Periféricos\"");
+        assertThat(json).contains("\"descricao\":\"Teclado simples\"");
+        assertThat(json).doesNotContain("descicao");
+    }
+}

@@ -1,19 +1,18 @@
 package com.br.ShopTech.dtoResponse;
 
-import com.br.ShopTech.database.model.OrderItem;
 import enums.StatusPedidoEnum;
 
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Set;
+import java.util.List;
 
 public record OrderResponseDto(
         Integer id,
         Integer userId,
         BigDecimal subtotal,
         StatusPedidoEnum statusPedido,
-        Set<OrderItem> items,
+        List<OrderItemResponseDto> items,
         LocalDateTime dataCadastro
 ) {
 }

@@ -70,7 +70,7 @@ public class CartItemService {
     private CartItemResponseDto createItem(Cart cart, ItemProdutoDto i) throws BadRequestException, ProductNotFoundEx {
         Product product = productRepository.findByIdAndAtivoTrue(i.getProductId())
                 .orElseThrow(() -> new ProductNotFoundEx(
-                        "Product Not Found"));
+                        "Product not found"));
 
         Optional<CartItem> itemExistente =
                 cartItemRepository.findByCartIdAndProductId(
@@ -80,7 +80,7 @@ public class CartItemService {
 
         // Nao adiociona itens iguais ao carrinho
         if (itemExistente.isPresent()) {
-            throw new BadRequestEx("Este produto já está no carrinho");
+            throw new BadRequestEx("This product is already in the cart");
         }
 
         // Cria item
@@ -96,16 +96,16 @@ public class CartItemService {
 
     // Alterar um item
     @Transactional
-    public CartItemResponseDto updateItem(Integer cartId,Integer cartItemId, AlterarItemDto dto, Integer userId, boolean isAdmin) throws BadRequestException, CartItemNotFoundEx, CartNotFoundEx {
-        findItemForUser(cartId, userId,cartItemId,isAdmin);
-        CartItem item = findItemForUser(cartId,cartItemId,userId,isAdmin);
+    // Ordem dos parâmetros igual à dos outros métodos da classe: (id do item, id do carrinho, ...)
+    public CartItemResponseDto updateItem(Integer id, Integer cartId, AlterarItemDto dto, Integer userId, boolean isAdmin) throws BadRequestException, CartItemNotFoundEx, CartNotFoundEx {
+        CartItem item = findItemForUser(id, cartId, userId, isAdmin);
         // altarando o produto
         if (dto.productId() != null && !dto.productId().equals(item.getProduct().getId())) {
             Product novo = productRepository.findByIdAndAtivoTrue(dto.productId())
-                    .orElseThrow(() -> new ProductNotFoundEx("Product Not Found"));
+                    .orElseThrow(() -> new ProductNotFoundEx("Product not found"));
 
             if (cartItemRepository.existsByCartIdAndProductId(cartId, novo.getId())) {
-                throw new BadRequestEx("Este produto já está no carrinho");
+                throw new BadRequestEx("This product is already in the cart");
             }
 
             item.setProduct(novo);
@@ -129,7 +129,7 @@ public class CartItemService {
         return (isAdmin
                 ? cartRepository.findByIdAndAtivoTrue(cartId)
                 : cartRepository.findByIdAndUserIdAndAtivoTrue(cartId, userId))
-                .orElseThrow(() -> new CartNotFoundEx("Cart Not Found"));
+                .orElseThrow(() -> new CartNotFoundEx("Cart not found"));
     }
 
     // Busca todos os itens em formato Page
@@ -155,7 +155,7 @@ public class CartItemService {
     private CartItem findItemForUser(Integer id, Integer cartId, Integer userId, boolean isAdmin) throws CartNotFoundEx, CartItemNotFoundEx {
         findActiveCart(cartId, userId, isAdmin); // dono e carrinho ativo
         return cartItemRepository.findByIdAndCartId(id, cartId)
-                .orElseThrow(() -> new CartItemNotFoundEx("Item do carrinho não encontrado"));
+                .orElseThrow(() -> new CartItemNotFoundEx("Cart item not found"));
     }
 
     // Valida quantidade
@@ -170,16 +170,8 @@ public class CartItemService {
         return precoUnitario.multiply(BigDecimal.valueOf(quantidade));
     }
 
-    // Expoe todas as informacoes do item carrinho
+    // Expoe as informacoes publicas do item carrinho (conversao centralizada no DTO)
     private CartItemResponseDto toResponse(CartItem cartItem) {
-        return new CartItemResponseDto(
-                cartItem.getId(),
-                cartItem.getCart().getId(),
-                cartItem.getProduct().getId(),
-                cartItem.getProduct().getProduto(),
-                cartItem.getQuantidade(),
-                cartItem.getPrecoUnitario(),
-                cartItem.getSubtotal()
-        );
+        return CartItemResponseDto.from(cartItem);
     }
 }

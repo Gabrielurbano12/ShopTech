@@ -1,5 +1,9 @@
 package com.br.ShopTech.controller;
 
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+import org.springframework.http.HttpStatus;
+
 import com.br.ShopTech.dtoRequest.LoginRequestDto;
 import com.br.ShopTech.dtoRequest.RegisterRequestDto;
 import com.br.ShopTech.dtoResponse.TokenResponseDto;
@@ -22,12 +26,13 @@ public class AuthController {
     private final AuthenticationService authenticationService;
 
     @PostMapping("/register")
+    @ResponseStatus(HttpStatus.CREATED)
     public void register(@RequestBody @Valid RegisterRequestDto dto) throws EmailAlreadyExistsEx{
         authenticationService.register(dto);
     }
 
     @PostMapping("/login")
-    public TokenResponseDto login(@RequestBody @Valid LoginRequestDto loginRequestDto) throws EmailAlreadyExistsEx {
+    public TokenResponseDto login(@RequestBody @Valid LoginRequestDto loginRequestDto) {
        return authenticationService.login(loginRequestDto);
     }
 }

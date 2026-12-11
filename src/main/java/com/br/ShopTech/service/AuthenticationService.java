@@ -9,10 +9,8 @@ import com.br.ShopTech.dtoRequest.LoginRequestDto;
 import com.br.ShopTech.dtoRequest.RegisterRequestDto;
 import com.br.ShopTech.dtoResponse.TokenResponseDto;
 import com.br.ShopTech.exceptionAlreadyExists.EmailAlreadyExistsEx;
-import com.br.ShopTech.exceptionNotFound.BadRequestEx;
 import enums.RoleTypeEnum;
 import lombok.RequiredArgsConstructor;
-import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -33,6 +31,7 @@ public class AuthenticationService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final TokenProvider tokenProvider;
+    private final LoginAttemptService loginAttemptService;
 
     @Value("${jwt.expiration}")
     private long expirationTime;
@@ -54,22 +53,25 @@ public class AuthenticationService {
                 .roles(Set.of(role))
                 .password(passwordEncoder.encode(dto.getPassword()))
                 .build());
-
-        passwordEncoder.encode(dto.getPassword());
     }
 
-    public TokenResponseDto login(LoginRequestDto dto) throws EmailAlreadyExistsEx {
+    public TokenResponseDto login(LoginRequestDto dto) {
+        // 1) E-mail bloqueado por excesso de falhas? -> 429, sem nem conferir a senha
+        loginAttemptService.checkNotBlocked(dto.getEmail());
+
+        Authentication authentication;
         try {
-          Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(dto.getEmail(), dto.getPassword()));
-          String token = tokenProvider.gerarToken(authentication);
-
-          return new TokenResponseDto(token, expirationTime);
-
-        }catch (BadCredentialsException e){
-            throw new BadCredentialsException("Incorrect email or password");
-
-        }catch (Exception e){
+            authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(dto.getEmail(), dto.getPassword()));
+        } catch (BadCredentialsException e) {
+            // 2) Senha errada (ou e-mail inexistente): conta a falha e relança a MESMA exceção,
+            //    que segue até o ConflictExceptionHandler (401 "Invalid credentials")
+            loginAttemptService.loginFailed(dto.getEmail());
             throw e;
         }
+
+        // 3) Deu certo: zera o contador
+        loginAttemptService.loginSucceeded(dto.getEmail());
+        return new TokenResponseDto(tokenProvider.gerarToken(authentication), expirationTime);
     }
 }

@@ -1,15 +1,26 @@
+# Configuração BASE: vale para todos os ambientes.
+# Os padrões aqui são os SEGUROS (pensados para produção). Para desenvolver localmente,
+# ative o profile "dev" com a variável de ambiente SPRING_PROFILES_ACTIVE=dev
+# (ele carrega também o application-dev.yaml, que sobrescreve o que for preciso).
 spring:
   application:
     name: ShopTech
   datasource:
-    url: jdbc:mysql://localhost:3306/tech?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+    # sslMode=REQUIRED: a conexão com o banco é criptografada; sem SSL, ela é recusada
+    url: jdbc:mysql://${DATABASE_HOST}:${DATABASE_PORT:3306}/${DATABASE_NAME:tech}?sslMode=REQUIRED
     username: ${DATABASE_USERNAME}
     password: ${DATABASE_PASSWORD}
   jpa:
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      # validate: o Hibernate só CONFERE se as tabelas batem com as entidades; nunca altera o banco.
+      # Mudanças de estrutura em produção devem ser feitas de forma controlada (script revisado).
+      ddl-auto: validate
+    show-sql: false
+    # Fecha a sessão do Hibernate ao fim de cada método @Transactional do service,
+    # em vez de mantê-la (e a conexão com o banco) aberta durante toda a requisição.
+    # Seguro porque os services convertem tudo em DTO dentro da transação.
+    open-in-view: false
 jwt:
   expiration: ${JWT_EXPIRATION:900000}
-  key: ${JWT_KEY:mrLBN2odUnGD1debzhQlgpfx+TBY7N1A0irq3aECCIO5bjuOgTUYjulqnJqcGnnOK13FoPU3FfIxugvfr7uXhTvkiz59XgK/QKiN5eTDmE7pEv86gBYEp6Spf83KinVKX1RWu7YoWX7XCu/4O9duQOWK4jlE+VKxypR+0+QS3LC8/jSMw9sxSfCEq0jp5CKaBGCck7u71YwMKe/QKSx6PT9dw93w1s9wCmnMd/FZaptUjqFqzavhIXmhiS1GoPIpB/5L8Lyru9IK9pZnDAX/AZopn6kPZv6AAlwaLjREcMn6dfG/w8CL4EqN0vzKNJ5wOMAmAw7UdUZAb9R7A1PO5A}}
-
+  # Sem valor padrão de propósito: a aplicação não sobe sem a variável de ambiente JWT_KEY (fail-fast)
+  key: ${JWT_KEY}

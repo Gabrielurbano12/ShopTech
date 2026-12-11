@@ -1,9 +1,9 @@
 package com.br.ShopTech.dtoRequest;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.*;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 @AllArgsConstructor
@@ -14,8 +14,10 @@ import java.util.List;
 @Builder
 public class CartItemRequestDto {
 
-
+    // @Valid faz a validação "entrar" na lista e checar cada ItemProdutoDto
+    // (productId e quantidade obrigatórios e positivos)
     @NotEmpty
+    @Valid
     private List<ItemProdutoDto> itens;
 
 

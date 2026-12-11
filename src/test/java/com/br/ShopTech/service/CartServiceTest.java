@@ -2,10 +2,11 @@ package com.br.ShopTech.service;
 
 
 import com.br.ShopTech.database.model.Cart;
+import com.br.ShopTech.database.model.CartItem;
+import com.br.ShopTech.database.model.Product;
 import com.br.ShopTech.database.model.User;
 import com.br.ShopTech.database.repository.ICartRepository;
 import com.br.ShopTech.database.repository.IUserRepository;
-import com.br.ShopTech.dtoRequest.CartRequestDto;
 import com.br.ShopTech.dtoResponse.CartResponseDto;
 import com.br.ShopTech.exceptionAlreadyExists.CartAlreadyExistsEx;
 import com.br.ShopTech.exceptionNotFound.CartNotFoundEx;
@@ -23,15 +24,25 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
+import tools.jackson.databind.json.JsonMapper;
+
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class CartServiceTest {
+
+    // Usuário dono do carrinho e um "outro" usuário, para testar acesso indevido
+    private static final int DONO_ID = 1;
+    private static final int OUTRO_USUARIO_ID = 2;
+    private static final boolean ADMIN = true;
+    private static final boolean NAO_ADMIN = false;
 
     @Mock
     private ICartRepository cartRepository;
@@ -48,7 +59,7 @@ class CartServiceTest {
     @BeforeEach
     void setUp() {
         user = new User();
-        user.setId(1);
+        user.setId(DONO_ID);
         user.setAtivo(true);
 
         cart = new Cart();
@@ -57,21 +68,14 @@ class CartServiceTest {
         cart.setAtivo(true);
     }
 
-    // Monta o DTO de requisição com o id do usuário
-    private CartRequestDto buildDto(Integer userId) {
-        CartRequestDto dto = new CartRequestDto();
-        dto.setUserId(userId);
-        return dto;
-    }
-
     @Test
     @DisplayName("Criar carrinho: deve salvar carrinho ativo vinculado ao usuário e devolver DTO")
     void createCart() throws Exception {
-        when(userRepository.findByIdAndAtivoTrue(1)).thenReturn(Optional.of(user));
-        when(cartRepository.existsByUserIdAndAtivoTrue(1)).thenReturn(false);
+        when(userRepository.findByIdAndAtivoTrue(DONO_ID)).thenReturn(Optional.of(user));
+        when(cartRepository.existsByUserIdAndAtivoTrue(DONO_ID)).thenReturn(false);
         when(cartRepository.save(any(Cart.class))).thenReturn(cart);
 
-        CartResponseDto result = cartService.createCart(buildDto(1));
+        CartResponseDto result = cartService.createCart(DONO_ID);
 
         ArgumentCaptor<Cart> captor = ArgumentCaptor.forClass(Cart.class);
         verify(cartRepository).save(captor.capture());
@@ -82,7 +86,7 @@ class CartServiceTest {
 
         // O que o service DEVOLVEU (id vem do mock)
         assertEquals(1, result.id());
-        assertEquals(1, result.userId());
+        assertEquals(DONO_ID, result.userId());
     }
 
     @Test
@@ -90,7 +94,7 @@ class CartServiceTest {
     void createCartUserNotFound() {
         when(userRepository.findByIdAndAtivoTrue(99)).thenReturn(Optional.empty());
 
-        assertThrows(UserNotFoundEx.class, () -> cartService.createCart(buildDto(99)));
+        assertThrows(UserNotFoundEx.class, () -> cartService.createCart(99));
 
         verify(cartRepository, never()).existsByUserIdAndAtivoTrue(any());
         verify(cartRepository, never()).save(any());
@@ -99,87 +103,83 @@ class CartServiceTest {
     @Test
     @DisplayName("Criar carrinho: deve lançar exceção quando o usuário já tem um carrinho ativo")
     void createCartAlreadyExists() {
-        when(userRepository.findByIdAndAtivoTrue(1)).thenReturn(Optional.of(user));
-        when(cartRepository.existsByUserIdAndAtivoTrue(1)).thenReturn(true);
+        when(userRepository.findByIdAndAtivoTrue(DONO_ID)).thenReturn(Optional.of(user));
+        when(cartRepository.existsByUserIdAndAtivoTrue(DONO_ID)).thenReturn(true);
 
-        assertThrows(CartAlreadyExistsEx.class, () -> cartService.createCart(buildDto(1)));
+        assertThrows(CartAlreadyExistsEx.class, () -> cartService.createCart(DONO_ID));
 
         verify(cartRepository, never()).save(any());
     }
 
-    @Test
-    @DisplayName("Alterar carrinho: deve trocar o usuário do carrinho e devolver DTO")
-    void updateCart() throws CartAlreadyExistsEx, CartNotFoundEx, UserNotFoundEx {
-        User newUser = new User();
-        newUser.setId(2);
-        newUser.setAtivo(true);
-
-        when(cartRepository.findByIdAndAtivoTrue(1)).thenReturn(Optional.of(cart));
-        when(userRepository.findByIdAndAtivoTrue(2)).thenReturn(Optional.of(newUser));
-        when(cartRepository.existsByUserIdAndAtivoTrueAndIdNot(2,1)).thenReturn(false);
-
-        CartResponseDto result = cartService.updateCart(buildDto(2), 1);
-
-        // A própria entidade foi alterada (o dirty checking grava, por isso não há verify(save))
-        assertSame(newUser, cart.getUser());
-
-        assertEquals(1, result.id());
-        assertEquals(2, result.userId());
+    // Novo dono usado nos testes de transferência
+    private User buildNovoDono() {
+        User novoDono = new User();
+        novoDono.setId(OUTRO_USUARIO_ID);
+        novoDono.setAtivo(true);
+        return novoDono;
     }
 
     @Test
-    @DisplayName("Alterar carrinho: deve lançar exceção quando o carrinho não existe ou está inativo")
-    void updateCartNotFound() {
+    @DisplayName("Transferir carrinho: deve trocar o dono do carrinho e devolver DTO com o novo dono")
+    void transferCart() throws Exception {
+        User novoDono = buildNovoDono();
+        when(cartRepository.findByIdAndAtivoTrue(1)).thenReturn(Optional.of(cart));
+        when(userRepository.findByIdAndAtivoTrue(OUTRO_USUARIO_ID)).thenReturn(Optional.of(novoDono));
+        when(cartRepository.existsByUserIdAndAtivoTrueAndIdNot(OUTRO_USUARIO_ID, 1)).thenReturn(false);
+
+        CartResponseDto result = cartService.transferCart(1, OUTRO_USUARIO_ID);
+
+        // A própria entidade foi alterada (o dirty checking grava, por isso não há verify(save))
+        assertSame(novoDono, cart.getUser());
+        assertEquals(1, result.id());
+        assertEquals(OUTRO_USUARIO_ID, result.userId());
+    }
+
+    @Test
+    @DisplayName("Transferir carrinho: deve lançar CartNotFoundEx quando o carrinho não existe ou está inativo")
+    void transferCartNotFound() {
         when(cartRepository.findByIdAndAtivoTrue(99)).thenReturn(Optional.empty());
 
-        assertThrows(CartNotFoundEx.class, () -> cartService.updateCart(buildDto(2), 99));
+        assertThrows(CartNotFoundEx.class, () -> cartService.transferCart(99, OUTRO_USUARIO_ID));
 
         verify(userRepository, never()).findByIdAndAtivoTrue(any());
     }
 
     @Test
-    @DisplayName("Alterar carrinho: deve lançar exceção quando o novo usuário não existe ou está inativo")
-    void updateCartUserNotFound() {
+    @DisplayName("Transferir carrinho: deve lançar UserNotFoundEx quando o novo dono não existe ou está inativo")
+    void transferCartUserNotFound() {
         when(cartRepository.findByIdAndAtivoTrue(1)).thenReturn(Optional.of(cart));
         when(userRepository.findByIdAndAtivoTrue(99)).thenReturn(Optional.empty());
 
-        assertThrows(UserNotFoundEx.class, () -> cartService.updateCart(buildDto(99), 1));
+        assertThrows(UserNotFoundEx.class, () -> cartService.transferCart(1, 99));
 
-        // Não pode ter alterado o dono do carrinho
+        // O dono original continua o mesmo
         assertSame(user, cart.getUser());
     }
 
     @Test
-    @DisplayName("Alterar carrinho: deve aceitar quando o usuário informado já é o dono do carrinho")
-    void updateCartSameUser() throws CartNotFoundEx, UserNotFoundEx,CartAlreadyExistsEx {
+    @DisplayName("Transferir carrinho: deve lançar CartAlreadyExistsEx quando o novo dono já tem outro carrinho ativo")
+    void transferCartUserAlreadyHasCart() {
         when(cartRepository.findByIdAndAtivoTrue(1)).thenReturn(Optional.of(cart));
-        when(userRepository.findByIdAndAtivoTrue(1)).thenReturn(Optional.of(user));
-        when(cartRepository.existsByUserIdAndAtivoTrueAndIdNot(1, 1)).thenReturn(false);
+        when(userRepository.findByIdAndAtivoTrue(OUTRO_USUARIO_ID)).thenReturn(Optional.of(buildNovoDono()));
+        when(cartRepository.existsByUserIdAndAtivoTrueAndIdNot(OUTRO_USUARIO_ID, 1)).thenReturn(true);
 
-        CartResponseDto result = cartService.updateCart(buildDto(1), 1);
+        assertThrows(CartAlreadyExistsEx.class, () -> cartService.transferCart(1, OUTRO_USUARIO_ID));
 
         assertSame(user, cart.getUser());
-        assertEquals(1, result.id());
-        assertEquals(1, result.userId());
-
-        verify(cartRepository).existsByUserIdAndAtivoTrueAndIdNot(1, 1);
     }
 
     @Test
-    @DisplayName("Alterar carrinho: deve lançar exceção quando o novo usuário já tem um carrinho ativo")
-    void updateCartUserAlreadyHasCart() {
-        User newUser = new User();
-        newUser.setId(2);
-        newUser.setAtivo(true);
-
+    @DisplayName("Transferir carrinho: transferir para o próprio dono atual é aceito (não muda nada)")
+    void transferCartToSameOwner() throws Exception {
         when(cartRepository.findByIdAndAtivoTrue(1)).thenReturn(Optional.of(cart));
-        when(userRepository.findByIdAndAtivoTrue(2)).thenReturn(Optional.of(newUser));
-        when(cartRepository.existsByUserIdAndAtivoTrueAndIdNot(2,1)).thenReturn(true);
+        when(userRepository.findByIdAndAtivoTrue(DONO_ID)).thenReturn(Optional.of(user));
+        when(cartRepository.existsByUserIdAndAtivoTrueAndIdNot(DONO_ID, 1)).thenReturn(false);
 
-        assertThrows(CartAlreadyExistsEx.class, () -> cartService.updateCart(buildDto(2), 1));
+        CartResponseDto result = cartService.transferCart(1, DONO_ID);
 
-        // Não pode ter alterado o dono do carrinho
         assertSame(user, cart.getUser());
+        assertEquals(DONO_ID, result.userId());
     }
 
     @Test
@@ -193,18 +193,42 @@ class CartServiceTest {
 
         assertEquals(1, result.getTotalElements());
         assertEquals(1, result.getContent().get(0).id());
-        assertEquals(1, result.getContent().get(0).userId());
+        assertEquals(DONO_ID, result.getContent().get(0).userId());
     }
 
     @Test
-    @DisplayName("Buscar carrinho por id: deve devolver DTO quando o carrinho existe")
-    void findCartById() throws Exception {
-        when(cartRepository.findByIdAndAtivoTrue(1)).thenReturn(Optional.of(cart));
+    @DisplayName("Buscar carrinho por id: o dono consegue ver o próprio carrinho")
+    void findCartByIdOwner() throws Exception {
+        when(cartRepository.findByIdAndUserIdAndAtivoTrue(1, DONO_ID)).thenReturn(Optional.of(cart));
 
-        CartResponseDto result = cartService.findCartById(1);
+        CartResponseDto result = cartService.findCartById(1, DONO_ID, NAO_ADMIN);
 
         assertEquals(1, result.id());
-        assertEquals(1, result.userId());
+        assertEquals(DONO_ID, result.userId());
+        // Usuário comum nunca pode usar a busca "sem dono" (exclusiva do admin)
+        verify(cartRepository, never()).findByIdAndAtivoTrue(anyInt());
+    }
+
+    @Test
+    @DisplayName("Buscar carrinho por id (segurança): outro usuário NÃO consegue ver o carrinho alheio")
+    void findCartByIdOtherUserBlocked() {
+        // A busca filtra por dono: para o outro usuário, o carrinho "não existe"
+        when(cartRepository.findByIdAndUserIdAndAtivoTrue(1, OUTRO_USUARIO_ID)).thenReturn(Optional.empty());
+
+        assertThrows(CartNotFoundEx.class, () -> cartService.findCartById(1, OUTRO_USUARIO_ID, NAO_ADMIN));
+
+        verify(cartRepository, never()).findByIdAndAtivoTrue(anyInt());
+    }
+
+    @Test
+    @DisplayName("Buscar carrinho por id: admin consegue ver o carrinho de qualquer usuário")
+    void findCartByIdAdmin() throws Exception {
+        when(cartRepository.findByIdAndAtivoTrue(1)).thenReturn(Optional.of(cart));
+
+        CartResponseDto result = cartService.findCartById(1, OUTRO_USUARIO_ID, ADMIN);
+
+        assertEquals(1, result.id());
+        assertEquals(DONO_ID, result.userId());
     }
 
     @Test
@@ -212,17 +236,27 @@ class CartServiceTest {
     void findCartByIdNotFound() {
         when(cartRepository.findByIdAndAtivoTrue(99)).thenReturn(Optional.empty());
 
-        assertThrows(CartNotFoundEx.class, () -> cartService.findCartById(99));
+        assertThrows(CartNotFoundEx.class, () -> cartService.findCartById(99, DONO_ID, ADMIN));
     }
 
     @Test
-    @DisplayName("Inativar carrinho: deve marcar o carrinho como inativo (soft delete)")
+    @DisplayName("Inativar carrinho: o dono consegue inativar o próprio carrinho (soft delete)")
     void inativarCart() throws CartNotFoundEx {
-        when(cartRepository.findByIdAndAtivoTrue(1)).thenReturn(Optional.of(cart));
+        when(cartRepository.findByIdAndUserIdAndAtivoTrue(1, DONO_ID)).thenReturn(Optional.of(cart));
 
-        cartService.inativarCart(1);
+        cartService.inativarCart(1, DONO_ID, NAO_ADMIN);
 
         assertFalse(cart.isAtivo());
+    }
+
+    @Test
+    @DisplayName("Inativar carrinho (segurança): outro usuário NÃO consegue inativar o carrinho alheio")
+    void inativarCartOtherUserBlocked() {
+        when(cartRepository.findByIdAndUserIdAndAtivoTrue(1, OUTRO_USUARIO_ID)).thenReturn(Optional.empty());
+
+        assertThrows(CartNotFoundEx.class, () -> cartService.inativarCart(1, OUTRO_USUARIO_ID, NAO_ADMIN));
+
+        assertTrue(cart.isAtivo());
     }
 
     @Test
@@ -230,37 +264,58 @@ class CartServiceTest {
     void inativarCartNotFound() {
         when(cartRepository.findByIdAndAtivoTrue(99)).thenReturn(Optional.empty());
 
-        assertThrows(CartNotFoundEx.class, () -> cartService.inativarCart(99));
+        assertThrows(CartNotFoundEx.class, () -> cartService.inativarCart(99, DONO_ID, ADMIN));
     }
 
     @Test
     @DisplayName("Buscar carrinho do usuário: deve devolver DTO quando o usuário tem carrinho ativo")
     void findCartByUser() throws Exception {
-        when(userRepository.findByIdAndAtivoTrue(1)).thenReturn(Optional.of(user));
-        when(cartRepository.findByUserIdAndAtivoTrue(1)).thenReturn(Optional.of(cart));
+        when(cartRepository.findByUserIdAndAtivoTrue(DONO_ID)).thenReturn(Optional.of(cart));
 
-        CartResponseDto result = cartService.findCartByUser(1);
+        CartResponseDto result = cartService.findCartByUser(DONO_ID);
 
         assertEquals(1, result.id());
-        assertEquals(1, result.userId());
+        assertEquals(DONO_ID, result.userId());
     }
 
     @Test
-    @DisplayName("Buscar carrinho do usuário: deve lançar exceção quando o usuário não existe ou está inativo")
-    void findCartByUserUserNotFound() {
-        when(userRepository.findByIdAndAtivoTrue(99)).thenReturn(Optional.empty());
+    @DisplayName("Segurança: o JSON do carrinho NÃO pode conter a senha (hash) nem o objeto User")
+    void cartJsonMustNotExposeUserData() throws Exception {
+        user.setEmail("dono@teste.com");
+        user.setPassword("$2a$10$HASH_SECRETO_DO_DONO");
 
-        assertThrows(UserNotFoundEx.class, () -> cartService.findCartByUser(99));
+        Product product = new Product();
+        product.setId(10);
+        product.setProduto("Teclado");
+        product.setPreco(new BigDecimal("20.00"));
 
-        verify(cartRepository, never()).findByUserIdAndAtivoTrue(any());
+        CartItem item = new CartItem();
+        item.setId(100);
+        item.setCart(cart);          // é por aqui (item -> cart -> user) que o hash vazava
+        item.setProduct(product);
+        item.setQuantidade(2);
+        item.setPrecoUnitario(new BigDecimal("20.00"));
+        item.setSubtotal(new BigDecimal("40.00"));
+        cart.getItens().add(item);
+
+        when(cartRepository.findByUserIdAndAtivoTrue(DONO_ID)).thenReturn(Optional.of(cart));
+
+        CartResponseDto result = cartService.findCartByUser(DONO_ID);
+        String json = JsonMapper.builder().build().writeValueAsString(result);
+
+        // O item continua aparecendo, só com os campos públicos
+        assertTrue(json.contains("\"nomeProduto\":\"Teclado\""), json);
+        // Nada do usuário pode aparecer
+        assertFalse(json.contains("HASH_SECRETO_DO_DONO"), json);
+        assertFalse(json.contains("password"), json);
+        assertFalse(json.contains("dono@teste.com"), json);
     }
 
     @Test
     @DisplayName("Buscar carrinho do usuário: deve lançar exceção quando o usuário não tem carrinho ativo")
     void findCartByUserCartNotFound() {
-        when(userRepository.findByIdAndAtivoTrue(1)).thenReturn(Optional.of(user));
-        when(cartRepository.findByUserIdAndAtivoTrue(1)).thenReturn(Optional.empty());
+        when(cartRepository.findByUserIdAndAtivoTrue(DONO_ID)).thenReturn(Optional.empty());
 
-        assertThrows(CartNotFoundEx.class, () -> cartService.findCartByUser(1));
+        assertThrows(CartNotFoundEx.class, () -> cartService.findCartByUser(DONO_ID));
     }
 }
