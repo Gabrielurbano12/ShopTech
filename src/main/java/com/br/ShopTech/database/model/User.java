@@ -44,10 +44,6 @@ public class User implements UserDetails {
     @JoinColumn(nullable = false)
     private String password;
 
-    @OneToOne
-    @JoinColumn(name="cart_id")
-    private Cart cart;
-
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "users_roles",
             joinColumns = @JoinColumn(name = "users_id"),

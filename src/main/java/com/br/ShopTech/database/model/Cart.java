@@ -23,8 +23,13 @@ public class Cart {
     @GeneratedValue(strategy= GenerationType.IDENTITY)
     private Integer id;
 
-    @OneToOne
-    @JoinColumn(name="userId", unique = true)
+    // Um usuário pode ter VÁRIOS carrinhos ao longo do tempo (os inativos ficam como
+    // histórico), mas só UM ativo; essa regra é garantida no CartService
+    // (existsByUserIdAndAtivoTrue em createCart e transferCart).
+    // Antes era @OneToOne + unique: o carrinho inativo "ocupava a vaga" e o usuário
+    // nunca mais conseguia criar outro.
+    @ManyToOne
+    @JoinColumn(name="userId")
     private User user;
 
     @Builder.Default
