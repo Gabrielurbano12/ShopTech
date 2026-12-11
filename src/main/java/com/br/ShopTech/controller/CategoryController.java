@@ -55,7 +55,7 @@ public class CategoryController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    @ResponseStatus(HttpStatus.CREATED)
+    @ResponseStatus(HttpStatus.OK)
     public CategoryResponseDto updateCategory(@PathVariable Integer id, @RequestBody @Valid CategoryRequestDto categoryRequestDto) throws CategoryNotFoundEx, CategoryAlreadyExistsEx {
         return categoryService.updateCategory(id, categoryRequestDto);
     }

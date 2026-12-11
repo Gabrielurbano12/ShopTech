@@ -57,6 +57,14 @@ public class User implements UserDetails {
         return roles;
     }
 
+    // "Este usuário é administrador?" é uma pergunta sobre o próprio usuário,
+    // então a resposta mora aqui (antes era copiada em 4 controllers).
+    @JsonIgnore
+    public boolean isAdmin() {
+        return getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+    }
+
     @Override
     public @Nullable String getPassword() {
         return password;

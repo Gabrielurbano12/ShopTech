@@ -16,7 +16,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Objects;
 
 @RestController
 @RequiredArgsConstructor
@@ -35,7 +34,7 @@ public class OrderController {
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public OrderResponseDto getOrderById(@PathVariable Integer id,@AuthenticationPrincipal User user) throws OrderNotFoundEx, CartNotFoundEx {
-        return orderService.getOrderById(id,user.getId(),isAdmin(user));
+        return orderService.getOrderById(id,user.getId(),user.isAdmin());
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -55,7 +54,7 @@ public class OrderController {
     @PatchMapping("/{id}/cancel")
     @ResponseStatus(HttpStatus.OK)
     public OrderResponseDto cancelOrder(@PathVariable Integer id,@AuthenticationPrincipal User user) throws OrderNotFoundEx {
-        return orderService.cancelOrder(id,user.getId(),isAdmin(user));
+        return orderService.cancelOrder(id,user.getId(),user.isAdmin());
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -65,8 +64,4 @@ public class OrderController {
         return orderService.delieverOrder(id);
     }
 
-    private boolean isAdmin(User user) {
-        return user.getAuthorities().stream()
-                .anyMatch(a -> Objects.equals(a.getAuthority(), "ROLE_ADMIN"));
-    }
 }

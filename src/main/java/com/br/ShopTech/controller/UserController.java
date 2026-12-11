@@ -44,7 +44,7 @@ public class UserController {
     // altera as informacoes do proprio usuario
     @PreAuthorize("#userId == authentication.principal.id")
     @PutMapping("/{userId}")
-    @ResponseStatus(HttpStatus.CREATED)
+    @ResponseStatus(HttpStatus.NO_CONTENT) // alterou e não devolve corpo
     public void updateUser(@RequestBody @Valid UserRequestDto userDto, @PathVariable Integer userId) throws UserNotFoundEx, EmailAlreadyExistsEx {
         userService.updateUser(userDto,userId);
     }

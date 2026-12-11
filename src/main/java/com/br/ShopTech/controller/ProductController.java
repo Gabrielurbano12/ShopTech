@@ -34,7 +34,7 @@ public class ProductController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
-    @ResponseStatus(HttpStatus.CREATED)
+    @ResponseStatus(HttpStatus.OK)
     public ProductResponseDto updateProduct(@RequestBody @Valid ProductRequestDto productRequestDto, @PathVariable Integer id) throws ProductNotFoundEx, CategoryNotFoundEx, BadRequestException, CategoryAlreadyExistsEx, ProductAlreadyExistsEx {
         return productService.updateProduct(productRequestDto, id);
     }

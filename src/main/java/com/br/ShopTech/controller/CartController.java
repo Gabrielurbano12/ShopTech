@@ -18,7 +18,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Objects;
 
 
 @RestController
@@ -48,7 +47,7 @@ public class CartController {
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public CartResponseDto getCartById(@PathVariable Integer id ,@AuthenticationPrincipal User user) throws CartNotFoundEx {
-        return cartService.findCartById(id,user.getId(),isAdmin(user));
+        return cartService.findCartById(id,user.getId(),user.isAdmin());
     }
 
     // Buscar carrinho ativo de um usuario especifico, responsabilidade de administradores
@@ -73,10 +72,6 @@ public class CartController {
     @PatchMapping("/{id}/inativar")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void inativar(@PathVariable Integer id,@AuthenticationPrincipal User user) throws CartNotFoundEx {
-        cartService.inativarCart(id,user.getId(),isAdmin(user));
-    }
-    private boolean isAdmin(User user) {
-        return user.getAuthorities().stream()
-                .anyMatch(a -> Objects.equals(a.getAuthority(), "ROLE_ADMIN"));
+        cartService.inativarCart(id,user.getId(),user.isAdmin());
     }
 }
