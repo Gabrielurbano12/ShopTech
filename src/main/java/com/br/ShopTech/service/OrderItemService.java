@@ -30,12 +30,12 @@ public class OrderItemService {
     public OrderItemResponseDto createOrderItem(OrderItemRequestDto orderItemRequestDto, Integer orderId,Integer userId) throws OrderNotFoundEx, OrderItemAlreadyExistsEx {
         // Garante que exista pedido e produto
        Order order = orderRepository.findByIdAndUserId(orderId,userId)
-                       .orElseThrow(()->new OrderNotFoundEx("Order Not Found"));
+                       .orElseThrow(()->new OrderNotFoundEx("Order not found"));
 
         validarPedidoEditavel(order);
 
         Product product = productRepository.findByIdAndAtivoTrue(orderItemRequestDto.getProductId())
-                .orElseThrow(()->new ProductNotFoundEx("Product Not Found"));
+                .orElseThrow(()->new ProductNotFoundEx("Product not found"));
 
 
         if(orderItemRepository.existsByOrderIdAndProductId(orderId, product.getId()))
@@ -98,7 +98,7 @@ public class OrderItemService {
 
     private OrderItem findOrderItemById(Integer id) throws OrderItemNotFoundEx {
         return orderItemRepository.findById(id)
-                .orElseThrow(()->new OrderItemNotFoundEx("Order Item Not Found"));
+                .orElseThrow(()->new OrderItemNotFoundEx("Order item not found"));
     }
 
     // Única porta de entrada para buscar um item de pedido "em nome de" alguém.

@@ -40,7 +40,7 @@ public class CategoryService {
     // Busca uma unica categoria ativa pelo id (uso interno); inativo é tratado como inexistente
     private Category findActiveCategory(Integer id) throws CategoryNotFoundEx {
         return categoryRepository.findByIdAndAtivoTrue(id)
-                .orElseThrow(()->new CategoryNotFoundEx("Category Not Found"));
+                .orElseThrow(()->new CategoryNotFoundEx("Category not found"));
     }
 
     // Retorna todas categorias ativas

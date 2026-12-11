@@ -123,7 +123,7 @@ class OrderServiceTest {
 
             assertThatThrownBy(() -> orderService.cancelOrder(PEDIDO_ID, USUARIO_LOGADO_ID, NAO_ADMIN))
                     .isInstanceOf(BadRequestEx.class)
-                    .hasMessage("Somente pedido criado ou pago pode ser cancelado");
+                    .hasMessage("Only created or paid orders can be canceled");
 
             assertThat(pedido.getStatusPedido()).isEqualTo(statusAtual);
         }

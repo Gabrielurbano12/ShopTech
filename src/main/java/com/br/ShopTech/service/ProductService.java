@@ -36,7 +36,7 @@ public class ProductService {
     public ProductResponseDto createProduct(ProductRequestDto dto) throws BadRequestException, ProductAlreadyExistsEx, CategoryNotFoundEx {
         // Garante que produto seja novo
         if (productRepository.existsByProdutoAndAtivoTrue(dto.getProduto())) {
-            throw new ProductAlreadyExistsEx("Produto já existe");
+            throw new ProductAlreadyExistsEx("Product already exists");
         }
 
         // Valida e busca as categorias informadas no DTO
@@ -64,7 +64,7 @@ public class ProductService {
 
         // Garante que nao exista dois produtos iguais
         if (productRepository.existsByProdutoAndAtivoTrueAndIdNot(dto.getProduto(), id)) {
-            throw new ProductAlreadyExistsEx("Já existe outro produto com este nome");
+            throw new ProductAlreadyExistsEx("Another product with this name already exists");
         }
 
         // Valida e busca as categorias informadas no DTO
@@ -106,7 +106,7 @@ public class ProductService {
                     .map(Category::getId)
                     .collect(Collectors.toSet());
             ids.removeAll(achados);
-            throw new CategoryNotFoundEx("Categorias não encontradas ou inativas: " + ids);
+            throw new CategoryNotFoundEx("Categories not found or inactive: " + ids);
         }
         return new HashSet<>(encontradas);
 
@@ -115,7 +115,7 @@ public class ProductService {
     // Busca um unico produto ativo pelo id (uso interno); inativo é tratado como inexistente
     private Product findActiveProduct(Integer id) {
         return productRepository.findByIdAndAtivoTrue(id)
-                .orElseThrow(()->new ProductNotFoundEx("Product Not Found"));
+                .orElseThrow(()->new ProductNotFoundEx("Product not found"));
     }
 
     // Metodo que busca produto pelo id e devolve DTO

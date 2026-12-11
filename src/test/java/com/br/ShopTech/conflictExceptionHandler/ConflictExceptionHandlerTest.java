@@ -43,7 +43,7 @@ class ConflictExceptionHandlerTest {
         void coyote() throws Exception { throw new org.apache.coyote.BadRequestException("Lista vazia"); }
 
         @GetMapping("/not-found")
-        void notFound() throws Exception { throw new OrderNotFoundEx("x"); }
+        void notFound() throws Exception { throw new OrderNotFoundEx("Order not found"); }
 
         @GetMapping("/conflict")
         void conflict() throws Exception { throw new CartAlreadyExistsEx("Cart already exists for this user"); }

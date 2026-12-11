@@ -51,28 +51,28 @@ public class Order {
     public void cancelar() {
         if(this.statusPedido != StatusPedidoEnum.CRIADO
         && this.statusPedido != StatusPedidoEnum.PAGO) {
-            throw new BadRequestEx("Somente pedido criado ou pago pode ser cancelado");
+            throw new BadRequestEx("Only created or paid orders can be canceled");
         }
         this.statusPedido = StatusPedidoEnum.CANCELADO;
     }
 
     public void pagar(){
         if(this.statusPedido != StatusPedidoEnum.CRIADO) {
-            throw new BadRequestEx("So pedido criado por ser pago");
+            throw new BadRequestEx("Only created orders can be paid");
         }
         this.statusPedido = StatusPedidoEnum.PAGO;
     }
 
     public void enviar(){
         if(this.statusPedido != StatusPedidoEnum.PAGO) {
-            throw new BadRequestEx("So pedido pago por ser enviado");
+            throw new BadRequestEx("Only paid orders can be shipped");
         }
         this.statusPedido = StatusPedidoEnum.ENVIADO;
     }
 
     public void entregar(){
         if(this.statusPedido != StatusPedidoEnum.ENVIADO) {
-            throw new BadRequestEx("So pedido enviado por ser entregue");
+            throw new BadRequestEx("Only shipped orders can be delivered");
         }
         this.statusPedido = StatusPedidoEnum.ENTREGUE;
     }

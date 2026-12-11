@@ -189,7 +189,7 @@ class CartItemServiceTest {
 
             assertThatThrownBy(() -> cartItemService.createItemCart(99, buildRequest(buildItemDto(10, 1)), DONO_ID))
                     .isInstanceOf(CartNotFoundEx.class)
-                    .hasMessage("Cart Not Found");
+                    .hasMessage("Cart not found");
 
             verifyNoInteractions(productRepository);
             verify(cartItemRepository, never()).save(any());
@@ -284,7 +284,7 @@ class CartItemServiceTest {
 
             assertThatThrownBy(() -> cartItemService.createItemCart(1, buildRequest(buildItemDto(10, 1)), DONO_ID))
                     .isInstanceOf(ProductNotFoundEx.class)
-                    .hasMessage("Product Not Found");
+                    .hasMessage("Product not found");
 
             verify(cartItemRepository, never()).save(any());
         }
@@ -301,7 +301,7 @@ class CartItemServiceTest {
 
             assertThatThrownBy(() -> cartItemService.createItemCart(1, buildRequest(buildItemDto(10, 2)), DONO_ID))
                     .isInstanceOf(BadRequestEx.class)
-                    .hasMessage("Este produto já está no carrinho");
+                    .hasMessage("This product is already in the cart");
 
             verify(cartItemRepository, never()).save(any());
         }
@@ -384,7 +384,7 @@ class CartItemServiceTest {
 
             assertThatThrownBy(() -> cartItemService.updateItem(100, 1, new AlterarItemDto(null, 2), DONO_ID, NAO_ADMIN))
                     .isInstanceOf(CartItemNotFoundEx.class)
-                    .hasMessage("Cart Item Not Found");
+                    .hasMessage("Cart item not found");
 
             verifyNoInteractions(productRepository);
         }
@@ -498,7 +498,7 @@ class CartItemServiceTest {
 
             assertThatThrownBy(() -> cartItemService.getCartItemById(100, 1, DONO_ID, NAO_ADMIN))
                     .isInstanceOf(CartItemNotFoundEx.class)
-                    .hasMessage("Cart Item Not Found");
+                    .hasMessage("Cart item not found");
         }
     }
 
@@ -537,7 +537,7 @@ class CartItemServiceTest {
 
             assertThatThrownBy(() -> cartItemService.deleteCartItem(100, 1, DONO_ID, NAO_ADMIN))
                     .isInstanceOf(CartItemNotFoundEx.class)
-                    .hasMessage("Cart Item Not Found");
+                    .hasMessage("Cart item not found");
 
             verify(cartItemRepository, never()).delete(any(CartItem.class));
         }
@@ -549,7 +549,7 @@ class CartItemServiceTest {
 
             assertThatThrownBy(() -> cartItemService.deleteCartItem(100, 1, DONO_ID, ADMIN))
                     .isInstanceOf(CartNotFoundEx.class)
-                    .hasMessage("Cart Not Found");
+                    .hasMessage("Cart not found");
 
             verify(cartItemRepository, never()).delete(any(CartItem.class));
         }

@@ -38,7 +38,7 @@ public class OrderService {
 
         // O carrinho é sempre o do usuário autenticado (vindo do token), nunca de um id enviado pelo cliente
         Cart cart = cartRepository.findByUserIdAndAtivoTrue(userId)
-                .orElseThrow(()-> new CartNotFoundEx("Cart Not Found"));
+                .orElseThrow(()-> new CartNotFoundEx("Cart not found"));
 
         if (cart.getItens().isEmpty()) {
             throw new BadRequestEx("Cart is empty");
@@ -116,7 +116,7 @@ public class OrderService {
 
     private Order findOrderById(Integer orderId) throws OrderNotFoundEx {
         return orderRepository.findById(orderId)
-                .orElseThrow(()->new OrderNotFoundEx("Order Not Found"));
+                .orElseThrow(()->new OrderNotFoundEx("Order not found"));
 
     }
     // Busca o pedido "em nome de" alguém: admin vê qualquer pedido, usuário comum só os seus
