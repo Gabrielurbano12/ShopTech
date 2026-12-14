@@ -47,6 +47,10 @@ public class SecurityConfiguration  {
                                 .requestMatchers(HttpMethod.GET,"/product").permitAll()
                                 .requestMatchers(HttpMethod.GET,"/product/{id}").permitAll()
 
+                                // Além do @PreAuthorize do controller: barrar já aqui garante 403 ao usuário
+                                // comum ANTES de ler id e corpo (senão um corpo inválido responderia 400)
+                                .requestMatchers(HttpMethod.PATCH,"/payments/*/approve","/payments/*/refuse").hasRole("ADMIN")
+
                                 .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

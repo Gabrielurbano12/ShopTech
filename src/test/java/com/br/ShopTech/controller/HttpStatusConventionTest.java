@@ -24,7 +24,7 @@ class HttpStatusConventionTest {
     private static final List<Class<?>> CONTROLLERS = List.of(
             AuthController.class, CartController.class, CartItemController.class,
             CategoryController.class, OrderController.class, OrderItemController.class,
-            ProductController.class, UserController.class);
+            PaymentController.class, ProductController.class, UserController.class);
 
     @Test
     @DisplayName("Nenhum PUT ou PATCH responde 201 Created")

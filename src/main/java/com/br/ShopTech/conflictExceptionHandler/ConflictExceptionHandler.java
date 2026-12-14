@@ -91,7 +91,8 @@ public class ConflictExceptionHandler {
             CartNotFoundEx.class,
             CartItemNotFoundEx.class,
             OrderNotFoundEx.class,
-            OrderItemNotFoundEx.class
+            OrderItemNotFoundEx.class,
+            PaymentNotFoundEx.class
     })
     public ResponseEntity<ErrorResponse> handleNotFound(Exception ex) {
         return build(HttpStatus.NOT_FOUND, ex.getMessage());
@@ -103,7 +104,8 @@ public class ConflictExceptionHandler {
             EmailAlreadyExistsEx.class,
             CategoryAlreadyExistsEx.class,
             CartAlreadyExistsEx.class,
-            ProductAlreadyExistsEx.class
+            ProductAlreadyExistsEx.class,
+            PaymentAlreadyExistsEx.class
     })
     public ResponseEntity<ErrorResponse> handleAlreadyExists(Exception ex) {
         return build(HttpStatus.CONFLICT, ex.getMessage());
