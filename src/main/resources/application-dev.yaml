@@ -3,7 +3,7 @@
 # NÃO use este profile em produção.
 spring:
   datasource:
-    # Banco local, sem SSL; cria o schema "tech" se ainda não existir
+
     url: jdbc:mysql://localhost:3306/tech?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
   jpa:
     hibernate:

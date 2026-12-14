@@ -1,31 +1,21 @@
-# Configuração BASE: vale para todos os ambientes.
-# Os padrões aqui são os SEGUROS (pensados para produção). Para desenvolver localmente,
-# ative o profile "dev" com a variável de ambiente SPRING_PROFILES_ACTIVE=dev
-# (ele carrega também o application-dev.yaml, que sobrescreve o que for preciso).
+
 spring:
   application:
     name: ShopTech
   datasource:
-    # sslMode=REQUIRED: a conexão com o banco é criptografada; sem SSL, ela é recusada
+
     url: jdbc:mysql://${DATABASE_HOST}:${DATABASE_PORT:3306}/${DATABASE_NAME:tech}?sslMode=REQUIRED
     username: ${DATABASE_USERNAME}
     password: ${DATABASE_PASSWORD}
   jpa:
     hibernate:
-      # validate: o Hibernate só CONFERE se as tabelas batem com as entidades; nunca altera o banco.
-      # Mudanças de estrutura em produção devem ser feitas de forma controlada (script revisado).
       ddl-auto: validate
     show-sql: false
-    # Fecha a sessão do Hibernate ao fim de cada método @Transactional do service,
-    # em vez de mantê-la (e a conexão com o banco) aberta durante toda a requisição.
-    # Seguro porque os services convertem tudo em DTO dentro da transação.
+
     open-in-view: false
   data:
     web:
       pageable:
-        # Listas paginadas viram { "content": [...], "page": { size, number, totalElements, totalPages } }
-        # em vez de expor o PageImpl inteiro (pageable, sort, first, last... repetidos).
-        # Formato estável recomendado pelo Spring Data; vale para todas as rotas que devolvem Page.
         serialization-mode: via_dto
 jwt:
   expiration: ${JWT_EXPIRATION:900000}

@@ -136,7 +136,7 @@ class OrderItemServiceTest {
                 .isInstanceOf(OrderItemNotFoundEx.class);
     }
 
-    // ---------- Lista de itens do pedido (GET /orders/{orderId}/items) ----------
+    // ---------- Lista de itens do pedido (GET /orders/{orderId}/itens) ----------
 
     private static final Pageable PAGINA = PageRequest.of(0, 20);
 

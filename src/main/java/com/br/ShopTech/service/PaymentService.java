@@ -74,12 +74,6 @@ public class PaymentService {
         return toResponse(payment, isAdmin);
     }
 
-    // approvePayment e refusePayment são a porta de entrada para mudar o status
-    // (hoje chamada pelo admin; no futuro, um gateway pode usar os mesmos métodos).
-    // Quem PODE chamar é decidido antes, na rota.
-    //
-    // Aprovar também marca o pedido como PAGO, na mesma transação: se o pedido não puder ser pago
-    // (ex.: foi cancelado), nada é gravado e o pagamento continua PENDENTE.
     @Transactional
     public PaymentResponseDto approvePayment(Integer id, Integer adminId) throws PaymentNotFoundEx, OrderNotFoundEx {
         Payment payment = findPaymentForUpdate(id);
