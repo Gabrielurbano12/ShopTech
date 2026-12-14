@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @RestController
 @Validated
-@RequestMapping("/orders/{orderId}/items")
+@RequestMapping("/orders/{orderId}/itens")
 public class OrderItemController {
 
     private final OrderItemService orderItemService;
