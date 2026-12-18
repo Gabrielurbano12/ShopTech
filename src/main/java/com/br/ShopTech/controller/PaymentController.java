@@ -60,5 +60,4 @@ public class PaymentController {
                                             @AuthenticationPrincipal User user) throws PaymentNotFoundEx {
         return paymentService.refusePayment(id, user.getId(), dto.getMotivo());
     }
-
 }

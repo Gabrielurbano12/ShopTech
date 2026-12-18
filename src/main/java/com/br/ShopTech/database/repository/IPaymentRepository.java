@@ -22,8 +22,6 @@ public interface IPaymentRepository extends JpaRepository<Payment, Integer> {
 
     boolean existsByOrderIdAndStatusIn(Integer orderId, Collection<StatusPagamentoEnum> status);
 
-    // SELECT ... FOR UPDATE: trava a linha até o fim da transação. Se dois administradores
-    // decidirem ao mesmo tempo, o segundo espera e já lê o status gravado pelo primeiro.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Payment p where p.id = :id")
     Optional<Payment> findByIdForUpdate(@Param("id") Integer id);
