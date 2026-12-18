@@ -15,11 +15,7 @@ import org.springframework.context.annotation.Import;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Testes com o banco H2 real: as restrições do banco (ex.: UNIQUE) só aparecem aqui,
- * nunca em testes com mocks.
- */
-// Banco H2 em memória nasce vazio: cria as tabelas a partir das entidades e apaga no fim.
+
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
 @Import(CartService.class)
 @DisplayName("CartService - integração com o banco")

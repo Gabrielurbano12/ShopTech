@@ -19,11 +19,6 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-/**
- * POST /orders com o banco H2 real: confere que os itens do carrinho viram linhas
- * na tabela order_item (gravadas em cascata junto com o pedido) e que o carrinho é esvaziado.
- */
-// Banco H2 em memória nasce vazio: cria as tabelas a partir das entidades e apaga no fim.
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
 @Import(OrderService.class)
 @DisplayName("OrderService - integração com o banco")

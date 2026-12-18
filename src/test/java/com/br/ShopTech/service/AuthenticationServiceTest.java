@@ -52,9 +52,9 @@ class AuthenticationServiceTest {
     @Test
     @DisplayName("Cadastro: calcula o hash da senha UMA vez só e salva o hash (nunca a senha pura)")
     void registerEncodesPasswordOnce() throws Exception {
-        Roles aluno = Roles.builder().nome(RoleTypeEnum.ROLE_ALUNO.name()).build();
+        Roles aluno = Roles.builder().nome(RoleTypeEnum.ROLE_CLIENTE.name()).build();
         when(userRepository.findByEmail("fulano@teste.com")).thenReturn(Optional.empty());
-        when(rolesRepository.findByNome(RoleTypeEnum.ROLE_ALUNO.name())).thenReturn(Optional.of(aluno));
+        when(rolesRepository.findByNome(RoleTypeEnum.ROLE_CLIENTE.name())).thenReturn(Optional.of(aluno));
         when(passwordEncoder.encode("senhaForte123")).thenReturn("$2a$hash");
 
         authenticationService.register(cadastro());

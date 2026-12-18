@@ -30,10 +30,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
 
-/**
- * Itens de pedido são somente leitura (nascem do carrinho em OrderService.createOrder).
- * Aqui fica a regra de QUEM pode ver cada item.
- */
+
 @ExtendWith(MockitoExtension.class)
 @DisplayName("OrderItemService - consulta de item do pedido")
 class OrderItemServiceTest {
@@ -135,8 +132,6 @@ class OrderItemServiceTest {
         assertThatThrownBy(() -> orderItemService.getOrderItemById(ITEM_ID, PEDIDO_ID, DONO_ID, ADMIN))
                 .isInstanceOf(OrderItemNotFoundEx.class);
     }
-
-    // ---------- Lista de itens do pedido (GET /orders/{orderId}/itens) ----------
 
     private static final Pageable PAGINA = PageRequest.of(0, 20);
 
