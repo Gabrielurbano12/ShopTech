@@ -1,5 +1,6 @@
 package com.br.ShopTech.dtoRequest;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -19,6 +20,7 @@ public class RegisterRequestDto {
     @Size(max = 100, message = "O nome deve ter no máximo 100 caracteres")
     private String name;
 
+    @Schema(description = "E-mail do usuario", example = "user@gmail.com")
     @NotBlank(message = "O email deve ser obrigatorio")
     @Email(message = "E-mail invalido")
     @Pattern(regexp = "^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$", message = "E-mail inválido")

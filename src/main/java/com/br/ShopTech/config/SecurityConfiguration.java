@@ -50,7 +50,7 @@ public class SecurityConfiguration  {
                                 .requestMatchers(HttpMethod.GET,"/product").permitAll()
                                 .requestMatchers(HttpMethod.GET,"/product/{id}").permitAll()
                                 .requestMatchers(HttpMethod.PATCH,"/payments/*/approve","/payments/*/refuse").hasRole("ADMIN")
-
+                                .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                                 .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
