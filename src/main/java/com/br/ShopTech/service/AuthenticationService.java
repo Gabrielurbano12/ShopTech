@@ -11,11 +11,13 @@ import com.br.ShopTech.dtoResponse.TokenResponseDto;
 import com.br.ShopTech.exceptionAlreadyExists.EmailAlreadyExistsEx;
 import enums.RoleTypeEnum;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -24,6 +26,7 @@ import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class AuthenticationService {
 
     private final IUserRepository userRepository;
@@ -62,12 +65,18 @@ public class AuthenticationService {
         try {
             authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(dto.getEmail(), dto.getPassword()));
-        } catch (BadCredentialsException e) {
+        } catch (AuthenticationException e) {
+            log.warn("Falha de login: email={} motivo={}",
+                    sanitizar(dto.getEmail()), e.getClass().getSimpleName()); //mostra o tipo real
             loginAttemptService.loginFailed(dto.getEmail());
             throw e;
         }
 
         loginAttemptService.loginSucceeded(dto.getEmail());
         return new TokenResponseDto(tokenProvider.gerarToken(authentication), expirationTime);
+    }
+
+    private String sanitizar(String valor) {
+        return valor == null ? "null" : valor.replaceAll("[\r\n]", "_");
     }
 }
