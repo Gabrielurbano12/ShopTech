@@ -8,6 +8,9 @@ import com.br.ShopTech.exceptionAlreadyExists.PaymentAlreadyExistsEx;
 import com.br.ShopTech.exceptionNotFound.OrderNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.PaymentNotFoundEx;
 import com.br.ShopTech.service.PaymentService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -23,6 +26,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @Validated
 @RequestMapping("/payments")
+@Tag(name = "Pagamentos")
 public class PaymentController {
 
     private final PaymentService paymentService;
@@ -40,6 +44,11 @@ public class PaymentController {
         return paymentService.getPayments(pageable, user.getId(), user.isAdmin());
     }
 
+    @Operation(summary = "Busca um pagamento por id",
+            description = "Usuário comum só acessa os próprios pagamentos")
+    @ApiResponse(responseCode = "200", description = "Pagamento encontrado")
+    @ApiResponse(responseCode = "401", description = "Token ausente ou inválido")
+    @ApiResponse(responseCode = "404", description = "Pagamento não encontrado")
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public PaymentResponseDto getPaymentById(@PathVariable Integer id, @AuthenticationPrincipal User user) throws PaymentNotFoundEx {
