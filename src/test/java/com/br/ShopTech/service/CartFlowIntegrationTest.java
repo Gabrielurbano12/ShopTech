@@ -19,12 +19,8 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Fluxo do usuário com o banco H2 real, cada passo como uma requisição separada
- * (em.flush + em.clear = "acabou a requisição, a próxima lê tudo do banco de novo"):
- * criar carrinho -> adicionar itens -> consultar o carrinho -> criar pedido -> consultar de novo.
- */
-// Banco H2 em memória nasce vazio: cria as tabelas a partir das entidades e apaga no fim.
+
+
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
 @Import({CartService.class, CartItemService.class, OrderService.class})
 @DisplayName("Fluxo carrinho -> itens -> pedido (integração com o banco)")

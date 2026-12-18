@@ -25,16 +25,6 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Teste de integração SEM transação externa (NOT_SUPPORTED).
- *
- * Por padrão o @DataJpaTest envolve cada teste numa transação. O service "entraria" nela
- * e herdaria a configuração dela, escondendo problemas na anotação @Transactional do
- * próprio service. Sem a transação externa, cada chamada ao service abre e fecha a sua
- * própria transação, exatamente como numa requisição HTTP real.
- */
-// Banco H2 em memória nasce vazio: cria as tabelas a partir das entidades e apaga no fim.
-// (o application.yaml usa "validate", que só confere tabelas já existentes)
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
 @Import(ProductService.class)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -93,9 +83,7 @@ class ProductServiceIntegrationTest {
 
         productService.updateProduct(dto, product.getId());
 
-        // Busca de novo no banco, numa transação NOVA: só vê o que foi realmente gravado.
-        // A leitura fica dentro da transação porque "categorias" é lazy (carregada sob demanda
-        // e só enquanto a sessão do Hibernate está aberta).
+
         new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
             Product doBanco = productRepository.findById(product.getId()).orElseThrow();
             assertThat(doBanco.getProduto()).isEqualTo("Teclado Mecânico");

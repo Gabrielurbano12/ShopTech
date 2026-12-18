@@ -86,8 +86,6 @@ class OrderServiceTest {
         cart.getItens().add(item);
     }
 
-    // Pedido do usuário logado com o status desejado.
-    // O status não tem setter (só muda por regra de negócio); no teste forçamos via reflexão.
     private Order buildPedido(StatusPedidoEnum status) {
         Order pedido = new Order();
         pedido.setId(PEDIDO_ID);

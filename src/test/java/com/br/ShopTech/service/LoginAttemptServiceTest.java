@@ -18,7 +18,7 @@ class LoginAttemptServiceTest {
 
     private static final String EMAIL = "fulano@teste.com";
 
-    /** Relógio que o teste controla: "avançar 15 minutos" sem esperar de verdade. */
+
     static class RelogioDeTeste extends Clock {
         private Instant agora = Instant.parse("2026-01-01T10:00:00Z");
 
