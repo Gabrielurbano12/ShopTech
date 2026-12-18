@@ -19,15 +19,12 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 import java.util.stream.Collectors;
 
-/**
- * Tratamento global de exceções: transforma cada exceção em um status HTTP correto
- * e em um corpo padronizado {"message": ..., "status": ...}, sem expor detalhes internos.
- */
+
 @Slf4j
 @RestControllerAdvice
 public class ConflictExceptionHandler {
 
-    // ---------- 400 Bad Request: a requisição veio errada ----------
+
 
     @ExceptionHandler({BadRequestEx.class, org.apache.coyote.BadRequestException.class})
     public ResponseEntity<ErrorResponse> handleBadRequest(Exception ex) {
@@ -57,8 +54,6 @@ public class ConflictExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "Invalid value for parameter '" + ex.getName() + "'");
     }
 
-    // ---------- 401 / 403: autenticação e autorização ----------
-
     // Mensagem única para senha errada, usuário inexistente ou inativo: não revela qual foi o motivo
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ErrorResponse> handleAuthentication(AuthenticationException ex) {
@@ -71,8 +66,6 @@ public class ConflictExceptionHandler {
         return build(HttpStatus.FORBIDDEN, "Access denied");
     }
 
-    // ---------- 429 Too Many Requests ----------
-
     // Força bruta no login: avisa quantos segundos esperar no cabeçalho padrão Retry-After
     @ExceptionHandler(TooManyLoginAttemptsEx.class)
     public ResponseEntity<ErrorResponse> handleTooManyLoginAttempts(TooManyLoginAttemptsEx ex) {
@@ -81,8 +74,6 @@ public class ConflictExceptionHandler {
                 .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getRetryAfterSeconds()))
                 .body(response.getBody());
     }
-
-    // ---------- 404 Not Found ----------
 
     @ExceptionHandler({
             UserNotFoundEx.class,
@@ -97,8 +88,6 @@ public class ConflictExceptionHandler {
     public ResponseEntity<ErrorResponse> handleNotFound(Exception ex) {
         return build(HttpStatus.NOT_FOUND, ex.getMessage());
     }
-
-    // ---------- 409 Conflict ----------
 
     @ExceptionHandler({
             EmailAlreadyExistsEx.class,
@@ -118,12 +107,8 @@ public class ConflictExceptionHandler {
         return build(HttpStatus.CONFLICT, "The operation conflicts with existing data");
     }
 
-    // ---------- Rede de segurança: qualquer outra exceção ----------
-
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {
-        // Exceções do próprio Spring MVC (rota inexistente, método HTTP errado, etc.)
-        // já sabem o status certo: respeitamos esse status em vez de transformar tudo em 500
         if (ex instanceof org.springframework.web.ErrorResponse springError) {
             HttpStatusCode status = springError.getStatusCode();
             return build(status, HttpStatus.valueOf(status.value()).getReasonPhrase());

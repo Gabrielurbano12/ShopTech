@@ -21,7 +21,7 @@ public class LoginRequestDto {
 
     // Sem @Size(min) aqui de propósito: usuários antigos com senha curta precisam continuar logando
     @NotBlank
-    @ToString.Exclude // nunca imprimir a senha em logs
+    @ToString.Exclude
     private String password;
 
 

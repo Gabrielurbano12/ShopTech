@@ -39,16 +39,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     Integer userId = tokenProvider.getUserId(token);
                     UserDetails userDetails = userDetailsService.loadUserById(userId);
 
-                    // Token assinado não basta: a conta precisa continuar ativa AGORA.
-                    // Assim, inativar um usuário derruba na hora os tokens que ele já tinha.
                     if (userDetails.isEnabled() && userDetails.isAccountNonLocked()) {
                         UsernamePasswordAuthenticationToken authenticationToken =
                                 new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                         SecurityContextHolder.getContext().setAuthentication(authenticationToken);
                     }
                 } catch (UsernameNotFoundException | NumberFormatException e) {
-                    // Usuário não existe mais, ou token antigo (subject era o e-mail, não um id):
-                    // segue sem autenticar -> rotas protegidas respondem 401 e o cliente faz login de novo
                     SecurityContextHolder.clearContext();
                 }
             }

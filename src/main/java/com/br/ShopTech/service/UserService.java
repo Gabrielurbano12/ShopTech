@@ -24,16 +24,13 @@ public class UserService {
 
     @Transactional
     public UserResponseDto updateUser(UserRequestDto userDto, Integer userId) throws UserNotFoundEx, EmailAlreadyExistsEx{
-        // Verifica se o usuário existe antes de atualizá-lo.
         User user = findActiveUser(userId);
 
-        // Verifica se o email ja esta cadastrado a um usuario
         if (!Objects.equals(user.getEmail(), userDto.getEmail())
                 && userRepository.existsByEmail(userDto.getEmail())) {
             throw new EmailAlreadyExistsEx("Email already in use");
         }
 
-        // Método na qual usuário consegue alterar nome, email e telefone
         user.setName(userDto.getName());
         user.setEmail(userDto.getEmail());
         user.setAtivo(true);

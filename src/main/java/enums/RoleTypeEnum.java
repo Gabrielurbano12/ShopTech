@@ -1,6 +1,6 @@
 package enums;
 
 public enum RoleTypeEnum {
-    ROLE_ALUNO,
+    ROLE_CLIENTE,
     ROLE_ADMIN
 }

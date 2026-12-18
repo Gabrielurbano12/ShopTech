@@ -30,7 +30,7 @@ public class UserController {
     @GetMapping("/{userId}")
     @ResponseStatus(HttpStatus.OK)
     public UserResponseDto getUserById(@PathVariable Integer userId) throws UserNotFoundEx {
-        return userService.findByUserId(userId);
+        return userService.findByUserId(userId); 
     }
 
     // Busca todos os usuarios ativos
@@ -56,5 +56,4 @@ public class UserController {
     public void inativarUser(@PathVariable Integer userId) throws UserNotFoundEx {
         userService.inativarUsuario(userId);
     }
-    //colocar no cart service que so o user com o token dele pode mudar as coisas dele
 }

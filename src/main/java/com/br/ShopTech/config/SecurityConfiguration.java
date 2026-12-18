@@ -28,11 +28,14 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfiguration  {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final LoginRateLimitFilter loginRateLimitFilter;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
+                .addFilterBefore(loginRateLimitFilter, UsernamePasswordAuthenticationFilter.class)  // ← novo
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
@@ -46,9 +49,6 @@ public class SecurityConfiguration  {
                                 .requestMatchers(HttpMethod.GET,"/category/{id}").permitAll()
                                 .requestMatchers(HttpMethod.GET,"/product").permitAll()
                                 .requestMatchers(HttpMethod.GET,"/product/{id}").permitAll()
-
-                                // Além do @PreAuthorize do controller: barrar já aqui garante 403 ao usuário
-                                // comum ANTES de ler id e corpo (senão um corpo inválido responderia 400)
                                 .requestMatchers(HttpMethod.PATCH,"/payments/*/approve","/payments/*/refuse").hasRole("ADMIN")
 
                                 .anyRequest().authenticated()
@@ -57,6 +57,7 @@ public class SecurityConfiguration  {
                 .build();
     }
 
+    //
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -66,4 +67,5 @@ public class SecurityConfiguration  {
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) {
         return config.getAuthenticationManager();
     }
+
 }

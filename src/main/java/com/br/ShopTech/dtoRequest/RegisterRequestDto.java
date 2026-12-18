@@ -25,10 +25,8 @@ public class RegisterRequestDto {
     @Size(max = 255, message = "O e-mail deve ter no máximo 255 caracteres")
     private String email;
 
-    // Mínimo 8: senha curta demais é fácil de adivinhar.
-    // Máximo 72: o BCrypt só considera os primeiros 72 bytes da senha.
     @NotBlank
     @Size(min = 8, max = 72, message = "A senha deve ter entre 8 e 72 caracteres")
-    @ToString.Exclude // nunca imprimir a senha em logs
+    @ToString.Exclude
     private String password;
 }

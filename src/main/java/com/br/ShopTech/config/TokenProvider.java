@@ -28,19 +28,11 @@ public class TokenProvider {
     // Chave criada UMA vez, na inicialização
     private SecretKey signingKey;
 
-    // Roda logo depois que o Spring injeta os @Value.
-    // Se a JWT_KEY for curta demais (< 32 bytes para HS256), Keys.hmacShaKeyFor lança
-    // WeakKeyException AQUI e a aplicação não sobe (fail-fast), em vez de cada
-    // requisição falhar em silêncio depois.
     @PostConstruct
     void init() {
         this.signingKey = Keys.hmacShaKeyFor(key.getBytes());
     }
 
-    // Gerar um token.
-    // O "subject" (dono do token) é o ID do usuário, e não o e-mail: o id nunca muda nem
-    // é reaproveitado. Com o e-mail, se A trocasse de e-mail e B se cadastrasse com o
-    // e-mail antigo de A, o token antigo de A passaria a autenticar como B.
     public String gerarToken(Authentication authentication) {
         if (!(authentication.getPrincipal() instanceof User user)) {
             throw new IllegalStateException("Principal inesperado ao gerar token");
@@ -60,9 +52,6 @@ public class TokenProvider {
                 .compact();
     }
 
-    // Validar um token.
-    // Captura SÓ os erros que significam "token ruim" (expirado, assinatura errada,
-    // malformado, vazio). Qualquer outra exceção é bug e deve aparecer no log, não virar "false".
     public boolean isTokenValid(String token) {
         try {
             getClaims(token);

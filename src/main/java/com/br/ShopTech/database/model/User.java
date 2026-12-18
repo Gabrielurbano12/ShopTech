@@ -11,7 +11,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -39,7 +38,6 @@ public class User implements UserDetails {
     @CreationTimestamp
     private LocalDateTime dataCadastro;
 
-    // Proteção extra: mesmo que um User escape para uma resposta, o hash nunca vai para o JSON
     @JsonIgnore
     @Column(nullable = false) // @Column é para colunas comuns; @JoinColumn é só para relacionamentos
     private String password;
@@ -53,12 +51,11 @@ public class User implements UserDetails {
     private Set<Roles> roles = new HashSet<>();
 
     @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
+    public Collection<? extends GrantedAuthority> getAuthorities()   {
         return roles;
     }
 
-    // "Este usuário é administrador?" é uma pergunta sobre o próprio usuário,
-    // então a resposta mora aqui (antes era copiada em 4 controllers).
+
     @JsonIgnore
     public boolean isAdmin() {
         return getAuthorities().stream()

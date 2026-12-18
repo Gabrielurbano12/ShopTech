@@ -42,9 +42,9 @@ public class AuthenticationService {
             throw new EmailAlreadyExistsEx("Email already in use");
         }
 
-        Roles role = rolesRepository.findByNome(RoleTypeEnum.ROLE_ALUNO.name())
+        Roles role = rolesRepository.findByNome(RoleTypeEnum.ROLE_CLIENTE.name())
                 .orElseGet(()-> rolesRepository.save(Roles.builder()
-                        .nome(RoleTypeEnum.ROLE_ALUNO.name())
+                        .nome(RoleTypeEnum.ROLE_CLIENTE.name())
                         .build()));
 
         userRepository.save(User.builder()
@@ -56,7 +56,6 @@ public class AuthenticationService {
     }
 
     public TokenResponseDto login(LoginRequestDto dto) {
-        // 1) E-mail bloqueado por excesso de falhas? -> 429, sem nem conferir a senha
         loginAttemptService.checkNotBlocked(dto.getEmail());
 
         Authentication authentication;
@@ -64,13 +63,10 @@ public class AuthenticationService {
             authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(dto.getEmail(), dto.getPassword()));
         } catch (BadCredentialsException e) {
-            // 2) Senha errada (ou e-mail inexistente): conta a falha e relança a MESMA exceção,
-            //    que segue até o ConflictExceptionHandler (401 "Invalid credentials")
             loginAttemptService.loginFailed(dto.getEmail());
             throw e;
         }
 
-        // 3) Deu certo: zera o contador
         loginAttemptService.loginSucceeded(dto.getEmail());
         return new TokenResponseDto(tokenProvider.gerarToken(authentication), expirationTime);
     }
