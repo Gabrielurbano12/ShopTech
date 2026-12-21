@@ -1,4 +1,6 @@
 # ShopTech API
+[![CI](https://github.com/GabrielUrbano12/ShopTech/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielUrbano12/ShopTech/actions/workflows/ci.yml)
+
 API REST de e-commerce com catálogo, carrinho, pedidos e pagamentos.
 
 ## Tecnologias
