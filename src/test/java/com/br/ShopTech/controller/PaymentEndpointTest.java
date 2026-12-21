@@ -35,6 +35,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.math.BigDecimal;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Callable;
@@ -65,6 +66,7 @@ class PaymentEndpointTest {
 
     private static final int ID_INEXISTENTE = 999_999;
     private static final String MOTIVO = "{\"motivo\": \"Comprovante ilegível\"}";
+    private static final String MENSAGEM_403 = "Você não tem permissão para acessar este recurso";
 
     @Autowired private MockMvc mockMvc;
     @Autowired private TokenProvider tokenProvider;
@@ -405,16 +407,23 @@ class PaymentEndpointTest {
         Payment proprio = criarPagamento(ana);
         Payment alheio = criarPagamento(bruno);
 
+        Set<String> respostas = new HashSet<>();
         for (Object id : List.of(proprio.getId(), alheio.getId(), ID_INEXISTENTE, "abc")) {
-            String aprovar = como(ana, patch("/payments/" + id + "/approve"))
-                    .andExpect(status().isForbidden()).andReturn().getResponse().getContentAsString();
-            String recusar = como(ana, comCorpo(patch("/payments/" + id + "/refuse"), MOTIVO))
-                    .andExpect(status().isForbidden()).andReturn().getResponse().getContentAsString();
+            respostas.add(como(ana, patch("/payments/" + id + "/approve"))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.status").value(403))
+                    .andExpect(jsonPath("$.message").value(MENSAGEM_403))
+                    .andReturn().getResponse().getContentAsString());
+            respostas.add(como(ana, comCorpo(patch("/payments/" + id + "/refuse"), MOTIVO))
+                    .andExpect(status().isForbidden())
+                    .andReturn().getResponse().getContentAsString());
             // Nem um corpo inválido muda a resposta
-            como(ana, comCorpo(patch("/payments/" + id + "/refuse"), "{}")).andExpect(status().isForbidden());
-            assertThat(aprovar).isEmpty();
-            assertThat(recusar).isEmpty();
+            respostas.add(como(ana, comCorpo(patch("/payments/" + id + "/refuse"), "{}"))
+                    .andExpect(status().isForbidden())
+                    .andReturn().getResponse().getContentAsString());
         }
+        // A resposta é idêntica em todos os casos: não revela se o pagamento existe nem de quem é
+        assertThat(respostas).hasSize(1);
 
         assertThat(statusNoBanco(proprio)).isEqualTo(StatusPagamentoEnum.PENDENTE);
         assertThat(statusNoBanco(alheio)).isEqualTo(StatusPagamentoEnum.PENDENTE);
