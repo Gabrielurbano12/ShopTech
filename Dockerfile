@@ -14,6 +14,11 @@ RUN mvn package -DskipTests -B
 FROM eclipse-temurin:25-jre
 WORKDIR /app
 
+# curl é usado pelo healthcheck do docker-compose (/actuator/health)
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY --from=build /app/target/*.jar app.jar
 
 EXPOSE 8080

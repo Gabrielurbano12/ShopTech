@@ -53,7 +53,7 @@ class ConfigProfilesTest {
         Environment env = carregar("dev");
 
         assertThat(env.getProperty("spring.datasource.url"))
-                .startsWith("jdbc:mysql://localhost:3306/tech")
+                .startsWith("jdbc:mysql://localhost:3307/tech")
                 .contains("useSSL=false");
         assertThat(env.getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("update");
         assertThat(env.getProperty("spring.jpa.show-sql")).isEqualTo("true");

@@ -50,4 +50,21 @@ class SecurityIntegrationTest {
         mockMvc.perform(get("/product"))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    @DisplayName("Health check é público, retorna UP e não expõe detalhes")
+    void healthCheckEhPublico() throws Exception {
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"))
+                .andExpect(jsonPath("$.components").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("Outros endpoints do Actuator não ficam expostos")
+    void outrosEndpointsDoActuatorNaoFicamExpostos() throws Exception {
+        mockMvc.perform(get("/actuator/env")
+                        .with(user("admin@teste.com").roles("ADMIN")))
+                .andExpect(status().isNotFound());
+    }
 }

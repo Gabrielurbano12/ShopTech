@@ -4,7 +4,7 @@ spring:
     name: ShopTech
   datasource:
 
-    url: jdbc:mysql://${DATABASE_HOST}:${DATABASE_PORT:3307}/${DATABASE_NAME:tech}?sslMode=REQUIRED
+    url: jdbc:mysql://${DATABASE_HOST}:${DATABASE_PORT:3306}/${DATABASE_NAME:tech}?sslMode=REQUIRED
     username: ${DATABASE_USERNAME}
     password: ${DATABASE_PASSWORD}
   jpa:
@@ -17,6 +17,14 @@ spring:
     web:
       pageable:
         serialization-mode: via_dto
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health   # só o health fica exposto; env, beans etc. continuam fechados
+  endpoint:
+    health:
+      show-details: never # não mostra detalhes do banco/disco para quem não está autenticado
 jwt:
   expiration: ${JWT_EXPIRATION:900000}
   # Sem valor padrão de propósito: a aplicação não sobe sem a variável de ambiente JWT_KEY (fail-fast)
