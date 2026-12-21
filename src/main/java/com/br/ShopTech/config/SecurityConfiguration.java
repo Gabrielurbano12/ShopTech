@@ -44,6 +44,7 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/v1/auth/**", "/error").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.GET, "/category", "/category/{id}").permitAll()
                         .requestMatchers(HttpMethod.GET, "/product", "/product/{id}").permitAll()
                         .requestMatchers(HttpMethod.PATCH, "/payments/*/approve", "/payments/*/refuse").hasRole("ADMIN")
