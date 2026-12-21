@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: jdbc:mysql://localhost:3306/techShop?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+    url: jdbc:mysql://localhost:3307/techShop?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
   jpa:
     hibernate:
       ddl-auto: update
