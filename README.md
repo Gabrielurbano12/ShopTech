@@ -2,19 +2,68 @@
 API REST de e-commerce com catálogo, carrinho, pedidos e pagamentos.
 
 ## Tecnologias
-Java, Spring Boot, Spring Security (JWT), Spring Data JPA, Bucket4j, Maven
+Java 25, Spring Boot, Spring Security (JWT), Spring Data JPA, Bucket4j, Maven, MySQL 8, Docker
 
-## Como rodar
+## Como rodar com Docker (recomendado)
+Só é preciso ter o [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado e aberto. Não precisa instalar Java, Maven nem MySQL.
+
 1. Clone o repositório
-2. Configure as variáveis de ambiente:
-
-| Variável | Descrição |
-|---|---|
-| `DB_URL` | URL do banco |
-| `JWT_SECRET` | Chave do token |
-
-3. Execute `./mvnw spring-boot:run`
+2. Crie o arquivo `.env` a partir do modelo e preencha os valores:
+   ```bash
+   cp .env.example .env
+   ```
+   > O `JWT_KEY` precisa ter pelo menos 32 caracteres. O `.env` está no `.gitignore` e nunca deve ir para o GitHub.
+3. Suba a API e o banco:
+   ```bash
+   docker compose up -d
+   ```
 4. Acesse http://localhost:8080/swagger-ui.html
+
+O Compose sobe dois containers:
+
+| Container | Porta no seu PC | Descrição |
+|---|---|---|
+| `shoptech-api` | `8080` | API Spring Boot |
+| `shoptech-mysql` | `3307` | MySQL 8 (dados salvos no volume `shoptech-data`) |
+
+### Comandos úteis
+| Comando | O que faz |
+|---|---|
+| `docker compose up -d` | Sobe a API e o banco em segundo plano |
+| `docker compose up -d --build` | Reconstrói a imagem da API (use depois de mudar o código) |
+| `docker compose logs -f api` | Mostra os logs da API em tempo real |
+| `docker compose ps` | Lista os containers e o status |
+| `docker compose stop` | Para os containers (os dados continuam) |
+| `docker compose down` | Remove os containers (os dados continuam no volume) |
+| `docker compose down -v` | Remove os containers **e apaga os dados do banco** |
+
+### Acessar o banco (DBeaver, Workbench, IntelliJ)
+Use host `localhost`, porta `3307` e o usuário e senha definidos no `.env`. Se aparecer o erro *Public Key Retrieval is not allowed*, use a URL:
+```
+jdbc:mysql://localhost:3307/techShop?allowPublicKeyRetrieval=true&useSSL=false
+```
+
+## Como rodar sem Docker (IntelliJ)
+1. Suba só o banco pelo Docker com `docker compose up -d db`, ou use um MySQL 8 instalado na máquina
+2. Configure as variáveis de ambiente (no IntelliJ: **Run → Edit Configurations → Environment variables**):
+
+| Variável | Descrição | Exemplo |
+|---|---|---|
+| `SPRING_PROFILES_ACTIVE` | Perfil do Spring | `dev` |
+| `DATABASE_HOST` | Host do banco | `localhost` |
+| `DATABASE_PORT` | Porta do banco | `3307` |
+| `DATABASE_NAME` | Nome do banco | `techShop` |
+| `DATABASE_USERNAME` | Usuário do banco | `root` |
+| `DATABASE_PASSWORD` | Senha do banco | — |
+| `JWT_KEY` | Chave de assinatura do token (mín. 32 caracteres) | — |
+| `JWT_EXPIRATION` | Expiração do token em ms (opcional) | `900000` |
+
+> Com o perfil `dev`, a URL do banco vem do `application-dev.yaml` (`localhost:3307/techShop`).
+
+3. Rode a classe `ShopTechApplication` pelo IntelliJ ou execute `mvn spring-boot:run`
+4. Acesse http://localhost:8080/swagger-ui.html
+
+> Para rodar a API pelo IntelliJ enquanto o Compose está ligado, pare antes o container da API com `docker compose stop api`, para liberar a porta 8080.
 
 ## Principais endpoints
 | Método | Rota | Acesso |
@@ -28,4 +77,4 @@ Java, Spring Boot, Spring Security (JWT), Spring Data JPA, Bucket4j, Maven
 BCrypt, JWT, rate limit no login e controle de acesso por dono do recurso
 
 ## Testes
-`./mvnw test`
+`mvn test` (ou pelo IntelliJ)
