@@ -14,8 +14,7 @@ import java.util.List;
 @Builder
 public class CartItemRequestDto {
 
-    // @Valid faz a validação "entrar" na lista e checar cada ItemProdutoDto
-    // (productId e quantidade obrigatórios e positivos)
+
     @NotEmpty
     @Valid
     private List<ItemProdutoDto> itens;
