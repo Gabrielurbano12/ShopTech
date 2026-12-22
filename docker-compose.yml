@@ -38,8 +38,20 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 30s   # tempo para o Spring subir antes de contar falhas
+      start_period: 30s
+
+  # ---------- Adminer: ver o banco pelo navegador (só para desenvolvimento) ----------
+  adminer:
+    image: adminer:5
+    container_name: shoptech-adminer
+    ports:
+      - "127.0.0.1:8082:8080"   # 127.0.0.1: só este computador acessa
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   shoptech-data:
-    name: shoptech-data   # reaproveita o mesmo volume da Prática 1 (os dados continuam)
+    name: shoptech-data
