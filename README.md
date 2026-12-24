@@ -31,13 +31,13 @@ Só é preciso ter o [Docker Desktop](https://www.docker.com/products/docker-des
    ```
 4. Acesse http://localhost:8080/swagger-ui.html
 
-O Compose sobe dois containers:
+O Compose sobe três containers:
 
 | Container | Porta no seu PC | Descrição |
 |---|---|---|
 | `shoptech-api` | `8080` | API Spring Boot |
 | `shoptech-mysql` | `3307` | MySQL 8 (dados salvos no volume `shoptech-data`) |
-
+| `shoptech-adminer` | `8082` | Adminer, para ver o banco pelo navegador |
 ### Comandos úteis
 | Comando | O que faz |
 |---|---|
