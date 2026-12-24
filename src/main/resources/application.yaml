@@ -21,10 +21,10 @@ management:
   endpoints:
     web:
       exposure:
-        include: health   # só o health fica exposto; env, beans etc. continuam fechados
+        include: health
   endpoint:
     health:
-      show-details: never # não mostra detalhes do banco/disco para quem não está autenticado
+      show-details: never
 jwt:
   expiration: ${JWT_EXPIRATION:900000}
   # Sem valor padrão de propósito: a aplicação não sobe sem a variável de ambiente JWT_KEY (fail-fast)
