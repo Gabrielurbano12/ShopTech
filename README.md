@@ -1,5 +1,6 @@
 # ShopTech API
 [![CI](https://github.com/GabrielUrbano12/ShopTech/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielUrbano12/ShopTech/actions/workflows/ci.yml)
+[![Cobertura](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FGabrielUrbano12%2FShopTech%2Fbadges%2Fcobertura.json)](https://github.com/GabrielUrbano12/ShopTech/actions/workflows/ci.yml)
 
 API REST de e-commerce com catálogo, carrinho, pedidos e pagamentos.
 
@@ -90,3 +91,5 @@ BCrypt, JWT, rate limit no login e controle de acesso por dono do recurso
 
 ## Testes
 `mvn test` (ou pelo IntelliJ)
+
+O `mvn test` também gera o relatório de cobertura do JaCoCo em `target/site/jacoco/index.html`. No GitHub Actions, ele fica disponível em cada execução do CI, no artefato `relatorio-cobertura`.

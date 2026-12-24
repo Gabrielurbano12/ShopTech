@@ -36,6 +36,55 @@ jobs:
           name: relatorio-testes
           path: target/surefire-reports/
 
+      # Soma as linhas do CSV do JaCoCo, mostra o resumo no Actions e gera o JSON do selo
+      - name: Calcular a cobertura
+        run: |
+          awk -F, '
+            NR > 1 { lm += $8; lc += $9; bm += $6; bc += $7 }
+            END {
+              if (lm + lc == 0) { print "Relatório do JaCoCo vazio" > "/dev/stderr"; exit 1 }
+              linhas = int(100 * lc / (lm + lc))
+              ramos = (bm + bc) ? int(100 * bc / (bm + bc)) : 100
+              cor = linhas >= 80 ? "brightgreen" : linhas >= 60 ? "yellow" : "red"
+              printf "### Cobertura de testes (JaCoCo)\n\n| Métrica | Cobertura |\n|---|---|\n| Linhas | %d%% |\n| Ramos (if/switch) | %d%% |\n", linhas, ramos
+              printf "{\"schemaVersion\":1,\"label\":\"cobertura\",\"message\":\"%d%%\",\"color\":\"%s\"}\n", linhas, cor > "target/site/jacoco/cobertura.json"
+            }' target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar o relatório de cobertura
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-cobertura
+          path: target/site/jacoco/
+
+  # ---------- Atualiza o selo de cobertura do README (só na main) ----------
+  selo:
+    name: Selo de cobertura
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    needs: testes
+    permissions:
+      contents: write
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Baixar o relatório de cobertura
+        uses: actions/download-artifact@v4
+        with:
+          name: relatorio-cobertura
+          path: ${{ runner.temp }}/cobertura
+
+      # O branch "badges" guarda só o JSON que o shields.io lê
+      - name: Enviar o JSON para o branch badges
+        run: |
+          git switch --orphan badges
+          cp "$RUNNER_TEMP/cobertura/cobertura.json" .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cobertura.json
+          git commit -m "chore: atualiza o selo de cobertura"
+          git push --force origin badges
+
   # ---------- Constrói a imagem e sobe o Compose para testar o healthcheck ----------
   docker:
     name: Docker (build + healthcheck)
