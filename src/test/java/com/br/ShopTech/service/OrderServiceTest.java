@@ -10,6 +10,7 @@ import com.br.ShopTech.exceptionNotFound.BadRequestEx;
 import com.br.ShopTech.exceptionNotFound.CartNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.OrderNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.UserNotFoundEx;
+import com.br.ShopTech.database.repository.IProductRepository;
 import enums.StatusPedidoEnum;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -55,6 +56,9 @@ class OrderServiceTest {
     @Mock
     private ICartItemRepository cartItemRepository;
 
+    @Mock
+    private IProductRepository productRepository;
+
     @InjectMocks
     private OrderService orderService;
 
@@ -84,6 +88,7 @@ class OrderServiceTest {
         item.setProduct(product);
         item.setQuantidade(quantidade);
         cart.getItens().add(item);
+        when(productRepository.baixarEstoque(productId, quantidade)).thenReturn(1);
     }
 
     private Order buildPedido(StatusPedidoEnum status) {
@@ -181,6 +186,22 @@ class OrderServiceTest {
     @Nested
     @DisplayName("createOrder - criar pedido a partir do carrinho")
     class CreateOrder {
+
+        @Test
+        @DisplayName("Deve lançar BadRequestEx e não salvar quando não há estoque suficiente")
+        void shouldThrowWhenOutOfStock() {
+            adicionarItem(carrinhoDoUsuario, 100, "10.00", 2);
+            when(userRepository.findByIdAndAtivoTrue(USUARIO_LOGADO_ID)).thenReturn(Optional.of(usuarioLogado));
+            when(cartRepository.findByUserIdAndAtivoTrue(USUARIO_LOGADO_ID)).thenReturn(Optional.of(carrinhoDoUsuario));
+            when(productRepository.baixarEstoque(100, 2)).thenReturn(0);
+
+            assertThatThrownBy(() -> orderService.createOrder(USUARIO_LOGADO_ID))
+                    .isInstanceOf(BadRequestEx.class)
+                    .hasMessage("Insufficient stock for Produto 100");
+
+            verify(orderRepository, never()).save(any());
+            verifyNoInteractions(cartItemRepository);
+        }
 
         @Test
         @DisplayName("Segurança: deve usar SOMENTE o carrinho do usuário logado (id vindo do token)")

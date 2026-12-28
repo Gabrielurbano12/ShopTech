@@ -39,6 +39,7 @@ class OrderServiceIntegrationTest {
         product.setDescricao(nome);
         product.setPreco(new BigDecimal(preco));
         product.setAtivo(true);
+        product.setEstoque(10);
         em.persist(product);
         return product;
     }
@@ -96,5 +97,13 @@ class OrderServiceIntegrationTest {
                 .getSingleResult();
         assertThat(itensNoCarrinho).isZero();
         assertThat(em.find(Cart.class, cart.getId()).isAtivo()).isTrue();
+
+
+        // 3) O estoque foi baixado no banco: tinha 10 e o pedido levou 2
+        Integer estoqueDoMouse = em.createQuery(
+                        "select p.estoque from Product p where p.produto = 'Mouse'", Integer.class)
+                .getSingleResult();
+        assertThat(estoqueDoMouse).isEqualTo(8);
     }
+
 }

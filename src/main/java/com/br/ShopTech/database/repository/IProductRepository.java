@@ -4,6 +4,9 @@ import com.br.ShopTech.database.model.Product;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
 
@@ -19,5 +22,14 @@ public interface IProductRepository extends JpaRepository<Product, Integer> {
 
 
     boolean existsByProdutoAndAtivoTrueAndIdNot(String produto, Integer id);
+
+    // Verifica e baixa o estoque em um único comando.
+    // Retorna 1 se conseguiu baixar e 0 se não havia estoque suficiente.
+    @Modifying
+    @Query("""
+            update Product p set p.estoque = p.estoque - :quantidade
+            where p.id = :id and p.ativo = true and p.estoque >= :quantidade
+            """)
+    int baixarEstoque(@Param("id") Integer id, @Param("quantidade") Integer quantidade);
 }
 
