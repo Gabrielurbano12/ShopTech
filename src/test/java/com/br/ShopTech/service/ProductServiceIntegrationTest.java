@@ -25,7 +25,10 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
+@DataJpaTest(properties = {
+        "spring.jpa.hibernate.ddl-auto=create-drop",
+        "spring.flyway.enabled=false"
+})
 @Import(ProductService.class)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 @DisplayName("ProductService - integração com o banco")

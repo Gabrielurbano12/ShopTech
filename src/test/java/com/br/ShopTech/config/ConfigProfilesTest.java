@@ -48,14 +48,14 @@ class ConfigProfilesTest {
     }
 
     @Test
-    @DisplayName("Profile dev: banco local sem SSL, ddl update e SQL no console")
+    @DisplayName("Profile dev: banco local sem SSL, ddl validate e SQL no console")
     void devProfile() {
         Environment env = carregar("dev");
 
         assertThat(env.getProperty("spring.datasource.url"))
                 .startsWith("jdbc:mysql://localhost:3307/tech")
                 .contains("useSSL=false");
-        assertThat(env.getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("update");
+        assertThat(env.getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("validate");
         assertThat(env.getProperty("spring.jpa.show-sql")).isEqualTo("true");
     }
 

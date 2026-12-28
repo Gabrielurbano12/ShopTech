@@ -21,7 +21,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 
 
-@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
+@DataJpaTest(properties = {
+        "spring.jpa.hibernate.ddl-auto=create-drop",
+        "spring.flyway.enabled=false"
+})
 @Import({CartService.class, CartItemService.class, OrderService.class})
 @DisplayName("Fluxo carrinho -> itens -> pedido (integração com o banco)")
 class CartFlowIntegrationTest {
