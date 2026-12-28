@@ -40,5 +40,9 @@ public class Product {
     @Builder.Default
     private boolean ativo = true;
 
+    @Builder.Default
+    @Column(nullable = false)
+    private Integer estoque = 0;
+
 
 }
