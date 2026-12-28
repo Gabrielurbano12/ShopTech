@@ -6,6 +6,8 @@ import com.br.ShopTech.database.model.OrderItem;
 import com.br.ShopTech.database.model.Product;
 import com.br.ShopTech.database.model.User;
 import com.br.ShopTech.dtoResponse.OrderResponseDto;
+import com.br.ShopTech.exceptionNotFound.BadRequestEx;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -39,6 +41,7 @@ class OrderServiceIntegrationTest {
         product.setDescricao(nome);
         product.setPreco(new BigDecimal(preco));
         product.setAtivo(true);
+        product.setEstoque(10);
         em.persist(product);
         return product;
     }
@@ -96,5 +99,28 @@ class OrderServiceIntegrationTest {
                 .getSingleResult();
         assertThat(itensNoCarrinho).isZero();
         assertThat(em.find(Cart.class, cart.getId()).isAtivo()).isTrue();
+
+
+        // 3) O estoque foi baixado no banco: tinha 10 e o pedido levou 2
+        Integer estoqueDoMouse = em.createQuery(
+                        "select p.estoque from Product p where p.produto = 'Mouse'", Integer.class)
+                .getSingleResult();
+        assertThat(estoqueDoMouse).isEqualTo(8);
+
+
+        // 4) Cancelar o pedido devolve as 2 unidades
+        orderService.cancelOrder(pedido.id(), user.getId(), false);
+        em.flush();
+        em.clear();
+
+        Integer estoqueDepoisDeCancelar = em.createQuery(
+                        "select p.estoque from Product p where p.produto = 'Mouse'", Integer.class)
+                .getSingleResult();
+        assertThat(estoqueDepoisDeCancelar).isEqualTo(10);
+
+        // 5) Cancelar de novo é recusado
+        assertThatThrownBy(() -> orderService.cancelOrder(pedido.id(), user.getId(), false))
+                .isInstanceOf(BadRequestEx.class);
     }
+
 }

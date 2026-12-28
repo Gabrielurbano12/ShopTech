@@ -57,6 +57,7 @@ class CartFlowIntegrationTest {
         product.setDescricao(nome);
         product.setPreco(new BigDecimal(preco));
         product.setAtivo(true);
+        product.setEstoque(10);
         em.persist(product);
         return product;
     }

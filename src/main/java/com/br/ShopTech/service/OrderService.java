@@ -11,7 +11,7 @@ import com.br.ShopTech.exceptionNotFound.BadRequestEx;
 import com.br.ShopTech.exceptionNotFound.CartNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.OrderNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.UserNotFoundEx;
-import jakarta.persistence.criteria.CriteriaBuilder;
+import com.br.ShopTech.database.repository.IProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,6 +19,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.Comparator;
+import java.util.List;
 
 
 
@@ -28,6 +30,7 @@ public class OrderService {
 
     private final IOrderRepository orderRepository;
     private final IUserRepository userRepository;
+    private final IProductRepository productRepository;
     private final ICartRepository cartRepository;
     private final ICartItemRepository cartItemRepository;
 
@@ -42,6 +45,20 @@ public class OrderService {
 
         if (cart.getItens().isEmpty()) {
             throw new BadRequestEx("Cart is empty");
+        }
+
+        // Baixa o estoque sempre na ordem do id, para duas compras não travarem uma à outra
+        List<CartItem> itensOrdenados = cart.getItens().stream()
+                .sorted(Comparator.comparing((CartItem item) -> item.getProduct().getId()))
+                .toList();
+
+        for (CartItem item : itensOrdenados) {
+            int linhasAlteradas = productRepository.baixarEstoque(
+                    item.getProduct().getId(), item.getQuantidade());
+
+            if (linhasAlteradas == 0) {
+                throw new BadRequestEx("Insufficient stock for " + item.getProduct().getProduto());
+            }
         }
 
         Order order = new Order();
@@ -75,10 +92,22 @@ public class OrderService {
 
     @Transactional
     public OrderResponseDto cancelOrder(Integer id,Integer userId,boolean isAdmin) throws OrderNotFoundEx {
-        Order order = findOrderForUser(id, userId, isAdmin);
+        Order order = (isAdmin
+                ? orderRepository.findByIdForUpdate(id)
+                : orderRepository.findByIdAndUserIdForUpdate(id, userId))
+                .orElseThrow(() -> new OrderNotFoundEx("Order not found"));
 
         // A regra de "quem pode ser cancelado" mora na entidade (CRIADO ou PAGO)
         order.cancelar();
+
+        // Devolve na mesma ordem usada na compra: pelo id do produto
+        List<OrderItem> itensOrdenados = order.getItems().stream()
+                .sorted(Comparator.comparing((OrderItem item) -> item.getProduct().getId()))
+                .toList();
+
+        for (OrderItem item : itensOrdenados) {
+            productRepository.devolverEstoque(item.getProduct().getId(), item.getQuantidade());
+        }
 
         return toResponse(order);
     }

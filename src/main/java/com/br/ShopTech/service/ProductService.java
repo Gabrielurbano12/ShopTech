@@ -132,6 +132,15 @@ public class ProductService {
 
     }
 
+    // Soma unidades ao estoque
+    @Transactional
+    public ProductResponseDto reporEstoque(Integer id, Integer quantidade) {
+        if (productRepository.reporEstoque(id, quantidade) == 0) {
+            throw new ProductNotFoundEx("Product not found");
+        }
+        return toResponse(findActiveProduct(id));
+    }
+
     // Metodo que inativa produto
     @Transactional
     public void inativarProduto(Integer id) {
