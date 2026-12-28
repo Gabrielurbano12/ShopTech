@@ -92,10 +92,22 @@ public class OrderService {
 
     @Transactional
     public OrderResponseDto cancelOrder(Integer id,Integer userId,boolean isAdmin) throws OrderNotFoundEx {
-        Order order = findOrderForUser(id, userId, isAdmin);
+        Order order = (isAdmin
+                ? orderRepository.findByIdForUpdate(id)
+                : orderRepository.findByIdAndUserIdForUpdate(id, userId))
+                .orElseThrow(() -> new OrderNotFoundEx("Order not found"));
 
         // A regra de "quem pode ser cancelado" mora na entidade (CRIADO ou PAGO)
         order.cancelar();
+
+        // Devolve na mesma ordem usada na compra: pelo id do produto
+        List<OrderItem> itensOrdenados = order.getItems().stream()
+                .sorted(Comparator.comparing((OrderItem item) -> item.getProduct().getId()))
+                .toList();
+
+        for (OrderItem item : itensOrdenados) {
+            productRepository.devolverEstoque(item.getProduct().getId(), item.getQuantidade());
+        }
 
         return toResponse(order);
     }

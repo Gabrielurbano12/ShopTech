@@ -31,5 +31,10 @@ public interface IProductRepository extends JpaRepository<Product, Integer> {
             where p.id = :id and p.ativo = true and p.estoque >= :quantidade
             """)
     int baixarEstoque(@Param("id") Integer id, @Param("quantidade") Integer quantidade);
+
+    // Devolve ao estoque as unidades de um pedido cancelado
+    @Modifying
+    @Query("update Product p set p.estoque = p.estoque + :quantidade where p.id = :id")
+    int devolverEstoque(@Param("id") Integer id, @Param("quantidade") Integer quantidade);
 }
 

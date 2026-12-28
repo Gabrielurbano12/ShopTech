@@ -109,7 +109,7 @@ class OrderServiceTest {
         @DisplayName("O dono consegue cancelar pedido CRIADO ou PAGO, e o status muda de verdade")
         void ownerCanCancel(StatusPedidoEnum statusInicial) throws Exception {
             Order pedido = buildPedido(statusInicial);
-            when(orderRepository.findByIdAndUserId(PEDIDO_ID, USUARIO_LOGADO_ID)).thenReturn(Optional.of(pedido));
+            when(orderRepository.findByIdAndUserIdForUpdate(PEDIDO_ID, USUARIO_LOGADO_ID)).thenReturn(Optional.of(pedido));
 
             OrderResponseDto response = orderService.cancelOrder(PEDIDO_ID, USUARIO_LOGADO_ID, NAO_ADMIN);
 
@@ -122,7 +122,7 @@ class OrderServiceTest {
         @DisplayName("NÃO deve cancelar pedido já enviado, entregue ou cancelado")
         void cannotCancelAfterShipping(StatusPedidoEnum statusAtual) {
             Order pedido = buildPedido(statusAtual);
-            when(orderRepository.findByIdAndUserId(PEDIDO_ID, USUARIO_LOGADO_ID)).thenReturn(Optional.of(pedido));
+            when(orderRepository.findByIdAndUserIdForUpdate(PEDIDO_ID, USUARIO_LOGADO_ID)).thenReturn(Optional.of(pedido));
 
             assertThatThrownBy(() -> orderService.cancelOrder(PEDIDO_ID, USUARIO_LOGADO_ID, NAO_ADMIN))
                     .isInstanceOf(BadRequestEx.class)
@@ -135,12 +135,12 @@ class OrderServiceTest {
         @DisplayName("Segurança: outro usuário NÃO consegue cancelar o pedido alheio")
         void otherUserCannotCancel() {
             Order pedido = buildPedido(StatusPedidoEnum.CRIADO);
-            when(orderRepository.findByIdAndUserId(PEDIDO_ID, OUTRO_USUARIO_ID)).thenReturn(Optional.empty());
+            when(orderRepository.findByIdAndUserIdForUpdate(PEDIDO_ID, OUTRO_USUARIO_ID)).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> orderService.cancelOrder(PEDIDO_ID, OUTRO_USUARIO_ID, NAO_ADMIN))
                     .isInstanceOf(OrderNotFoundEx.class);
 
-            verify(orderRepository, never()).findById(any());
+            verify(orderRepository, never()).findByIdForUpdate(any());
             assertThat(pedido.getStatusPedido()).isEqualTo(StatusPedidoEnum.CRIADO);
         }
 
@@ -148,7 +148,7 @@ class OrderServiceTest {
         @DisplayName("Admin consegue cancelar pedido de qualquer usuário")
         void adminCanCancelAnyOrder() throws Exception {
             Order pedido = buildPedido(StatusPedidoEnum.PAGO);
-            when(orderRepository.findById(PEDIDO_ID)).thenReturn(Optional.of(pedido));
+            when(orderRepository.findByIdForUpdate(PEDIDO_ID)).thenReturn(Optional.of(pedido));
 
             orderService.cancelOrder(PEDIDO_ID, OUTRO_USUARIO_ID, ADMIN);
 
