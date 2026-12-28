@@ -113,5 +113,33 @@ class ProductServiceIntegrationTest {
         assertThat(json).contains("\"categoria\":\"Periféricos\"");
         assertThat(json).contains("\"descricao\":\"Teclado simples\"");
         assertThat(json).doesNotContain("descicao");
+
+    }
+    @Test
+    @DisplayName("Repor soma ao estoque atual, em vez de substituir")
+    void shouldAddToStock() {
+        Product product = salvarProduto(salvarCategoria("Periféricos"));
+
+        productService.reporEstoque(product.getId(), 10);
+        var resposta = productService.reporEstoque(product.getId(), 5);
+
+        assertThat(resposta.estoque()).isEqualTo(15);
+    }
+
+    @Test
+    @DisplayName("Editar o preço não apaga uma mudança de estoque feita ao mesmo tempo")
+    void priceUpdateMustNotOverwriteStock() {
+        Product product = salvarProduto(salvarCategoria("Periféricos"));
+        TransactionTemplate edicao = new TransactionTemplate(transactionManager);
+        TransactionTemplate outraPessoa = new TransactionTemplate(transactionManager);
+        outraPessoa.setPropagationBehavior(TransactionTemplate.PROPAGATION_REQUIRES_NEW);
+
+        edicao.executeWithoutResult(status -> {
+            Product lido = productRepository.findById(product.getId()).orElseThrow(); // leu estoque 0
+            outraPessoa.executeWithoutResult(s -> productRepository.reporEstoque(product.getId(), 10));
+            lido.setPreco(new BigDecimal("80.00"));
+        });
+
+        assertThat(productService.findById(product.getId()).estoque()).isEqualTo(10);
     }
 }

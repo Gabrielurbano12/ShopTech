@@ -46,6 +46,16 @@ class SecurityIntegrationTest {
     }
 
     @Test
+    @DisplayName("Usuário comum não pode repor estoque e recebe 403")
+    void usuarioComumNaoRepoeEstoque() throws Exception {
+        mockMvc.perform(patch("/product/1/estoque")
+                        .with(user("cliente@teste.com").roles("USER"))
+                        .contentType("application/json")
+                        .content("{\"quantidade\": 10}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     @DisplayName("Listagem de produtos é pública")
     void produtosSaoPublicos() throws Exception {
         mockMvc.perform(get("/product"))

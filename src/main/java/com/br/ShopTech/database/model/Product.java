@@ -2,6 +2,7 @@ package com.br.ShopTech.database.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.DynamicUpdate;
 
 
 import java.math.BigDecimal;
@@ -9,6 +10,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Entity
+@DynamicUpdate
 @Getter
 @Setter
 @ToString

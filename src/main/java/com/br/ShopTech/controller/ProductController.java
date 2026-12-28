@@ -7,6 +7,7 @@ import com.br.ShopTech.exceptionAlreadyExists.ProductAlreadyExistsEx;
 import com.br.ShopTech.exceptionNotFound.CategoryNotFoundEx;
 import com.br.ShopTech.exceptionNotFound.ProductNotFoundEx;
 import com.br.ShopTech.service.ProductService;
+import com.br.ShopTech.dtoRequest.ReporEstoqueDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
@@ -49,6 +50,13 @@ public class ProductController {
     @ResponseStatus(HttpStatus.OK)
     public ProductResponseDto getProductById(@PathVariable Integer id) {
         return productService.findById(id);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/{id}/estoque")
+    @ResponseStatus(HttpStatus.OK)
+    public ProductResponseDto reporEstoque(@PathVariable Integer id, @Valid @RequestBody ReporEstoqueDto dto) {
+        return productService.reporEstoque(id, dto.quantidade());
     }
 
     @PreAuthorize("hasRole('ADMIN')")
