@@ -3,6 +3,11 @@
 [![Cobertura](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FGabrielUrbano12%2FShopTech%2Fbadges%2Fcobertura.json)](https://github.com/GabrielUrbano12/ShopTech/actions/workflows/ci.yml)
 
 API REST de e-commerce com catálogo, carrinho, pedidos e pagamentos.
+## Destaques
+- **Estoque sem venda duplicada:** a verificação e a baixa acontecem em um único `UPDATE` condicional. Duas compras simultâneas não levam a mesma unidade.
+- **Compra em transação:** se faltar estoque de um item, o pedido inteiro é desfeito.
+- **Banco versionado com Flyway:** as tabelas são criadas e atualizadas por migrations.
+- **CI no GitHub Actions:** cada pull request roda os testes e sobe a aplicação com Docker.
 
 ## Tecnologias
 ![Java 25](https://img.shields.io/badge/Java_25-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
@@ -11,6 +16,7 @@ API REST de e-commerce com catálogo, carrinho, pedidos e pagamentos.
 ![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
 ![Spring Data JPA](https://img.shields.io/badge/Spring_Data_JPA-59666C?style=for-the-badge&logo=hibernate&logoColor=white)
 ![MySQL 8](https://img.shields.io/badge/MySQL_8-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![Flyway](https://img.shields.io/badge/Flyway-CC0200?style=for-the-badge&logo=flyway&logoColor=white)
 ![Maven](https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
@@ -78,18 +84,47 @@ jdbc:mysql://localhost:3307/techShop?allowPublicKeyRetrieval=true&useSSL=false
 
 > Para rodar a API pelo IntelliJ enquanto o Compose está ligado, pare antes o container da API com `docker compose stop api`, para liberar a porta 8080.
 
-## Principais endpoints
-| Método | Rota | Acesso |
-|---|---|---|
-| POST | `/v1/auth/login` | Público |
-| GET | `/product` | Público |
-| POST | `/payments` | Autenticado |
-| PATCH | `/payments/{id}/approve` | ADMIN |
+## Primeiro acesso
+Crie um usuário em `POST /v1/auth/register`. Todo usuário novo é um cliente comum.
 
+Para cadastrar categorias e produtos, transforme-o em ADMIN pelo banco (por exemplo, no Adminer), trocando o e-mail:
+
+```sql
+INSERT INTO roles (nome)
+SELECT 'ROLE_ADMIN' FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM roles WHERE nome = 'ROLE_ADMIN');
+
+INSERT INTO users_roles (users_id, roles_id)
+SELECT u.id, r.id FROM users u JOIN roles r ON r.nome = 'ROLE_ADMIN'
+WHERE u.email = 'seu@email.com';
+```
+
+Depois, faça login de novo. Produtos novos começam com estoque 0; use `PATCH /product/{id}/estoque` para repor.
+
+## Banco de dados
+As migrations ficam em `src/main/resources/db/migration/mysql` e rodam quando a API sobe. Uma migration já aplicada não deve ser editada: cada mudança vira um novo arquivo (`V3__...`).
+
+| Método | Rota | O que faz | Acesso |
+|---|---|---|---|
+| POST | `/v1/auth/register` | Cria um usuário | Público |
+| POST | `/v1/auth/login` | Devolve o token JWT | Público |
+| GET | `/product` | Lista os produtos | Público |
+| POST | `/product` | Cadastra um produto | ADMIN |
+| PATCH | `/product/{id}/estoque` | Soma unidades ao estoque | ADMIN |
+| POST | `/cart` | Cria o carrinho | Autenticado |
+| POST | `/cart/{cartId}/itens` | Adiciona itens ao carrinho | Autenticado |
+| POST | `/orders` | Cria o pedido e baixa o estoque | Autenticado |
+| PATCH | `/orders/{id}/cancel` | Cancela o pedido e devolve o estoque | Dono ou ADMIN |
+| POST | `/payments` | Registra um pagamento | Autenticado |
+| PATCH | `/payments/{id}/approve` | Aprova o pagamento | ADMIN |
+
+A lista completa está no Swagger: http://localhost:8080/swagger-ui.html
 ## Segurança
-BCrypt, JWT, rate limit no login e controle de acesso por dono do recurso
-
+- Senhas com BCrypt e autenticação por JWT
+- Limite de tentativas de login e bloqueio temporário após 5 senhas erradas
+- Cada usuário acessa apenas os próprios carrinhos, pedidos e pagamentos
 ## Testes
+São mais de 250 testes, entre unitários e de integração (com H2 em memória).
 `mvn test` (ou pelo IntelliJ)
 
 O `mvn test` também gera o relatório de cobertura do JaCoCo em `target/site/jacoco/index.html`. No GitHub Actions, ele fica disponível em cada execução do CI, no artefato `relatorio-cobertura`.
