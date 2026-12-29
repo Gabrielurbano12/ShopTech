@@ -104,6 +104,7 @@ Depois, faça login de novo. Produtos novos começam com estoque 0; use `PATCH /
 ## Banco de dados
 As migrations ficam em `src/main/resources/db/migration/mysql` e rodam quando a API sobe. Uma migration já aplicada não deve ser editada: cada mudança vira um novo arquivo (`V3__...`).
 
+## Principais endpoints
 | Método | Rota | O que faz | Acesso |
 |---|---|---|---|
 | POST | `/v1/auth/register` | Cria um usuário | Público |
@@ -122,9 +123,11 @@ A lista completa está no Swagger: http://localhost:8080/swagger-ui.html
 ## Segurança
 - Senhas com BCrypt e autenticação por JWT
 - Limite de tentativas de login e bloqueio temporário após 5 senhas erradas
-- Cada usuário acessa apenas os próprios carrinhos, pedidos e pagamentos
+-Cada usuário acessa apenas os próprios carrinhos, pedidos e pagamentos
+
 ## Testes
 São mais de 250 testes, entre unitários e de integração (com H2 em memória).
+
 `mvn test` (ou pelo IntelliJ)
 
 O `mvn test` também gera o relatório de cobertura do JaCoCo em `target/site/jacoco/index.html`. No GitHub Actions, ele fica disponível em cada execução do CI, no artefato `relatorio-cobertura`.
