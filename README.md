@@ -7,6 +7,7 @@ API REST de e-commerce com catálogo, carrinho, pedidos e pagamentos.
 - **Estoque sem venda duplicada:** a verificação e a baixa acontecem em um único `UPDATE` condicional. Duas compras simultâneas não levam a mesma unidade.
 - **Compra em transação:** se faltar estoque de um item, o pedido inteiro é desfeito.
 - **Banco versionado com Flyway:** as tabelas são criadas e atualizadas por migrations.
+- **Dois bancos, o mesmo código:** roda no MySQL (padrão) ou no PostgreSQL, trocando só o perfil do Spring.
 - **CI no GitHub Actions:** cada pull request roda os testes e sobe a aplicação com Docker.
 
 ## Tecnologias
@@ -16,6 +17,7 @@ API REST de e-commerce com catálogo, carrinho, pedidos e pagamentos.
 ![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
 ![Spring Data JPA](https://img.shields.io/badge/Spring_Data_JPA-59666C?style=for-the-badge&logo=hibernate&logoColor=white)
 ![MySQL 8](https://img.shields.io/badge/MySQL_8-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL_17-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
 ![Flyway](https://img.shields.io/badge/Flyway-CC0200?style=for-the-badge&logo=flyway&logoColor=white)
 ![Maven](https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
@@ -38,7 +40,7 @@ Só é preciso ter o [Docker Desktop](https://www.docker.com/products/docker-des
    ```
 4. Acesse http://localhost:8080/swagger-ui.html
 
-O Compose sobe três containers:
+O Compose sobe três containers (o PostgreSQL é opcional, veja [como usar](#como-rodar-com-postgresql-opcional)):
 
 | Container | Porta no seu PC | Descrição |
 |---|---|---|
@@ -84,6 +86,20 @@ jdbc:mysql://localhost:3307/techShop?allowPublicKeyRetrieval=true&useSSL=false
 
 > Para rodar a API pelo IntelliJ enquanto o Compose está ligado, pare antes o container da API com `docker compose stop api`, para liberar a porta 8080.
 
+## Como rodar com PostgreSQL (opcional)
+O MySQL é o banco padrão. Para usar o PostgreSQL, rodando a API pelo IntelliJ:
+
+1. Suba o banco:
+   ```bash
+   docker compose up -d postgres
+   ```
+2. Use o perfil `dev,postgres` em `SPRING_PROFILES_ACTIVE` e configure o `JWT_KEY`
+3. Rode a classe `ShopTechApplication`: o Flyway cria as tabelas sozinho
+
+Ele é opcional: o `docker compose up -d` não o inicia. Para parar, use `docker compose stop postgres`.
+
+A URL, o usuário e a senha ficam no `application-postgres.yaml` e servem só para o banco local. Para voltar ao MySQL, use apenas o perfil `dev`.
+
 ## Primeiro acesso
 Crie um usuário em `POST /v1/auth/register`. Todo usuário novo é um cliente comum.
 
@@ -99,10 +115,19 @@ SELECT u.id, r.id FROM users u JOIN roles r ON r.nome = 'ROLE_ADMIN'
 WHERE u.email = 'seu@email.com';
 ```
 
+> No PostgreSQL, retire o `FROM DUAL` do primeiro comando.
+
 Depois, faça login de novo. Produtos novos começam com estoque 0; use `PATCH /product/{id}/estoque` para repor.
 
 ## Banco de dados
-As migrations ficam em `src/main/resources/db/migration/mysql` e rodam quando a API sobe. Uma migration já aplicada não deve ser editada: cada mudança vira um novo arquivo (`V3__...`).
+As migrations rodam quando a API sobe, e cada banco tem a sua pasta em `src/main/resources/db/migration`:
+
+| Banco | Pasta | Perfil |
+|---|---|---|
+| MySQL (padrão) | `mysql` | `dev` |
+| PostgreSQL | `postgresql` | `dev,postgres` |
+
+O Flyway escolhe a pasta pelo banco conectado. Uma migration já aplicada não deve ser editada: cada mudança vira um novo arquivo (`V3__...`), criado nas duas pastas.
 
 ## Principais endpoints
 | Método | Rota | O que faz | Acesso |
