@@ -123,7 +123,7 @@ A lista completa está no Swagger: http://localhost:8080/swagger-ui.html
 ## Segurança
 - Senhas com BCrypt e autenticação por JWT
 - Limite de tentativas de login e bloqueio temporário após 5 senhas erradas
--Cada usuário acessa apenas os próprios carrinhos, pedidos e pagamentos
+- Cada usuário acessa apenas os próprios carrinhos, pedidos e pagamentos
 
 ## Testes
 São mais de 250 testes, entre unitários e de integração (com H2 em memória).
