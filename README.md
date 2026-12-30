@@ -1,6 +1,6 @@
 # ShopTech API
-[![CI](https://github.com/GabrielUrbano12/ShopTech/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielUrbano12/ShopTech/actions/workflows/ci.yml)
-[![Cobertura](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FGabrielUrbano12%2FShopTech%2Fbadges%2Fcobertura.json)](https://github.com/GabrielUrbano12/ShopTech/actions/workflows/ci.yml)
+[![CI](https://github.com/gbr1xdev/ShopTech/actions/workflows/ci.yml/badge.svg)](https://github.com/gbr1xdev/ShopTech/actions/workflows/ci.yml)
+[![Cobertura](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fgbr1xdev%2FShopTech%2Fbadges%2Fcobertura.json)](https://github.com/gbr1xdev/ShopTech/actions/workflows/ci.yml)
 
 API REST de e-commerce com catálogo, carrinho, pedidos e pagamentos.
 ## Destaques
