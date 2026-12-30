@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 740" width="1100" height="740" role="img" aria-label="Fluxo de pagamento: o cliente registra o pagamento e um ADMIN aprova ou recusa" font-family="Segoe UI, Helvetica, Arial, sans-serif"><defs><marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b949e"/></marker></defs><rect width="1100" height="740" rx="18" fill="#0d1117"/>
+<text x="30" y="40" font-size="20" fill="#e6edf3" font-weight="700" text-anchor="start">Fluxo de pagamento</text>
+<path d="M130 109 V715" fill="none" stroke="#484f58" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="55" y="65" width="150" height="44" rx="10" fill="#161b22" stroke="#8b949e" stroke-width="1.6"/>
+<text x="130" y="93" font-size="15" fill="#e6edf3" font-weight="600" text-anchor="middle">Cliente</text>
+<path d="M380 109 V715" fill="none" stroke="#484f58" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="305" y="65" width="150" height="44" rx="10" fill="#161b22" stroke="#d29922" stroke-width="1.6"/>
+<text x="380" y="93" font-size="15" fill="#e6edf3" font-weight="600" text-anchor="middle">ADMIN</text>
+<path d="M650 109 V715" fill="none" stroke="#484f58" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="575" y="65" width="150" height="44" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.6"/>
+<text x="650" y="93" font-size="15" fill="#e6edf3" font-weight="600" text-anchor="middle">API</text>
+<path d="M980 109 V715" fill="none" stroke="#484f58" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="905" y="65" width="150" height="44" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="980" y="93" font-size="15" fill="#e6edf3" font-weight="600" text-anchor="middle">Banco</text>
+<path d="M130 150 H646" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#s)"/>
+<rect x="333.3" y="125" width="113.39999999999999" height="19" fill="#0d1117"/>
+<text x="390.0" y="140" font-size="13.5" fill="#e6edf3" font-weight="400" text-anchor="middle">POST /payments</text>
+<path d="M650 190 H976" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#s)"/>
+<rect x="697.95" y="165" width="234.1" height="19" fill="#0d1117"/>
+<text x="815.0" y="180" font-size="13.5" fill="#e6edf3" font-weight="400" text-anchor="middle">Confere o dono e se está CRIADO</text>
+<path d="M650 230 H976" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#s)"/>
+<rect x="715.7" y="205" width="198.6" height="19" fill="#0d1117"/>
+<text x="815.0" y="220" font-size="13.5" fill="#e6edf3" font-weight="400" text-anchor="middle">Salva o pagamento PENDENTE</text>
+<path d="M650 270 H134" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#s)" stroke-dasharray="6 5"/>
+<rect x="315.55" y="245" width="148.9" height="19" fill="#0d1117"/>
+<text x="390.0" y="260" font-size="13.5" fill="#e6edf3" font-weight="400" text-anchor="middle">201 com o pagamento</text>
+<rect x="40" y="296" width="1030" height="140" rx="10" fill="none" stroke="#3fb950" stroke-width="1.6" stroke-dasharray="6 5"/>
+<rect x="50" y="302" width="129" height="22" fill="#0d1117"/>
+<text x="54" y="318" font-size="13.5" fill="#3fb950" font-weight="600" text-anchor="start">Se o ADMIN aprova</text>
+<path d="M380 362 H646" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#s)"/>
+<rect x="408.6" y="337" width="212.79999999999998" height="19" fill="#0d1117"/>
+<text x="515.0" y="352" font-size="13.5" fill="#e6edf3" font-weight="400" text-anchor="middle">PATCH /payments/{id}/approve</text>
+<path d="M650 410 H976" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#s)"/>
+<rect x="694.4" y="385" width="241.2" height="19" fill="#0d1117"/>
+<text x="815.0" y="400" font-size="13.5" fill="#e6edf3" font-weight="400" text-anchor="middle">Pagamento APROVADO e pedido PAGO</text>
+<rect x="40" y="460" width="1030" height="190" rx="10" fill="none" stroke="#f85149" stroke-width="1.6" stroke-dasharray="6 5"/>
+<rect x="50" y="466" width="129" height="22" fill="#0d1117"/>
+<text x="54" y="482" font-size="13.5" fill="#f85149" font-weight="600" text-anchor="start">Se o ADMIN recusa</text>
+<path d="M380 526 H646" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#s)"/>
+<rect x="412.15" y="501" width="205.7" height="19" fill="#0d1117"/>
+<text x="515.0" y="516" font-size="13.5" fill="#e6edf3" font-weight="400" text-anchor="middle">PATCH /payments/{id}/refuse</text>
+<path d="M650 574 H976" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#s)"/>
+<rect x="694.4" y="549" width="241.2" height="19" fill="#0d1117"/>
+<text x="815.0" y="564" font-size="13.5" fill="#e6edf3" font-weight="400" text-anchor="middle">Pagamento RECUSADO, com o motivo</text>
+<rect x="60" y="598" width="680" height="36" rx="8" fill="#161b22" stroke="#8b949e" stroke-width="1.6"/>
+<text x="400" y="621" font-size="13.5" fill="#e6edf3" font-weight="400" text-anchor="middle">O pedido continua CRIADO e o cliente pode tentar de novo</text>
+</svg>

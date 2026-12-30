@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 330" width="1100" height="330" role="img" aria-label="Status do pedido: CRIADO, PAGO, ENVIADO e ENTREGUE; pode ser CANCELADO enquanto está CRIADO ou PAGO" font-family="Segoe UI, Helvetica, Arial, sans-serif"><defs><marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b949e"/></marker></defs><rect width="1100" height="330" rx="18" fill="#0d1117"/>
+<text x="30" y="40" font-size="20" fill="#e6edf3" font-weight="700" text-anchor="start">Status do pedido</text>
+<rect x="60" y="100" width="140" height="54" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="130" y="133" font-size="15" fill="#e6edf3" font-weight="600" text-anchor="middle">CRIADO</text>
+<rect x="340" y="100" width="140" height="54" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.6"/>
+<text x="410" y="133" font-size="15" fill="#e6edf3" font-weight="600" text-anchor="middle">PAGO</text>
+<rect x="620" y="100" width="140" height="54" rx="10" fill="#161b22" stroke="#bc8cff" stroke-width="1.6"/>
+<text x="690" y="133" font-size="15" fill="#e6edf3" font-weight="600" text-anchor="middle">ENVIADO</text>
+<rect x="900" y="100" width="140" height="54" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.6"/>
+<text x="970" y="133" font-size="15" fill="#e6edf3" font-weight="600" text-anchor="middle">ENTREGUE</text>
+<path d="M200 127 H338" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#s)"/>
+<text x="269" y="117" font-size="13" fill="#9da7b3" font-weight="400" text-anchor="middle">pagamento</text>
+<text x="269" y="147" font-size="13" fill="#9da7b3" font-weight="400" text-anchor="middle">aprovado</text>
+<path d="M480 127 H618" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#s)"/>
+<text x="549" y="117" font-size="13" fill="#9da7b3" font-weight="400" text-anchor="middle">ADMIN</text>
+<text x="549" y="147" font-size="13" fill="#9da7b3" font-weight="400" text-anchor="middle">envia</text>
+<path d="M760 127 H898" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#s)"/>
+<text x="829" y="117" font-size="13" fill="#9da7b3" font-weight="400" text-anchor="middle">ADMIN confirma</text>
+<text x="829" y="147" font-size="13" fill="#9da7b3" font-weight="400" text-anchor="middle">a entrega</text>
+<rect x="340" y="240" width="140" height="54" rx="10" fill="#161b22" stroke="#f85149" stroke-width="1.6"/>
+<text x="410" y="273" font-size="15" fill="#e6edf3" font-weight="600" text-anchor="middle">CANCELADO</text>
+<path d="M130 154 V267 H338" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#s)"/>
+<path d="M410 154 V238" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#s)"/>
+<text x="234" y="257" font-size="13" fill="#9da7b3" font-weight="400" text-anchor="middle">cancelamento</text>
+<text x="422" y="202" font-size="13" fill="#9da7b3" font-weight="400" text-anchor="start">cancelamento</text>
+</svg>
