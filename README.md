@@ -53,163 +53,28 @@ A API é uma única aplicação Spring Boot dividida em camadas. Toda requisiç�
 ### Compra
 O pedido nasce do carrinho do usuário autenticado. Tudo acontece em uma única transação.
 
-```mermaid
-sequenceDiagram
-    actor C as Cliente
-    participant A as API
-    participant B as Banco
-
-    C->>A: POST /orders (token JWT)
-    A->>B: Busca o carrinho ativo do usuário
-    loop Cada item, em ordem de id do produto
-        A->>B: UPDATE que só baixa se houver estoque
-    end
-    alt Todos os itens têm estoque
-        A->>B: Salva o pedido e esvazia o carrinho
-        A-->>C: 201 com o pedido CRIADO
-    else Falta estoque de algum item
-        A->>B: Desfaz tudo (rollback)
-        A-->>C: 400 informando o produto
-    end
-```
+![Fluxo de compra: o pedido só é salvo se todos os itens tiverem estoque](docs/fluxo-compra.svg)
 
 ### Pagamento
 O cliente registra o pagamento e um ADMIN decide. Não há integração com um meio de pagamento real.
 
-```mermaid
-sequenceDiagram
-    actor C as Cliente
-    actor D as ADMIN
-    participant A as API
-    participant B as Banco
-
-    C->>A: POST /payments
-    A->>B: Confere se o pedido é do cliente e está CRIADO
-    A->>B: Salva o pagamento PENDENTE
-    A-->>C: 201 com o pagamento
-    alt Aprovado
-        D->>A: PATCH /payments/{id}/approve
-        A->>B: Pagamento APROVADO e pedido PAGO
-    else Recusado
-        D->>A: PATCH /payments/{id}/refuse
-        A->>B: Pagamento RECUSADO, com o motivo
-        Note over C,A: O pedido continua CRIADO e o cliente pode tentar de novo
-    end
-```
+![Fluxo de pagamento: o cliente registra e um ADMIN aprova ou recusa](docs/fluxo-pagamento.svg)
 
 ### Status do pedido
-```mermaid
-stateDiagram-v2
-    [*] --> CRIADO: compra
-    CRIADO --> PAGO: pagamento aprovado
-    PAGO --> ENVIADO: ADMIN envia
-    ENVIADO --> ENTREGUE: ADMIN confirma a entrega
-    CRIADO --> CANCELADO: cancelamento
-    PAGO --> CANCELADO: cancelamento
-    ENTREGUE --> [*]
-    CANCELADO --> [*]
-```
+![Status do pedido, da criação até a entrega ou o cancelamento](docs/status-pedido.svg)
 
 Ao cancelar, as unidades voltam para o estoque. Depois de enviado, o pedido não pode mais ser cancelado.
 
 ## Banco de dados
 ### Esquema
-```mermaid
-erDiagram
-    users ||--o{ users_roles : possui
-    roles ||--o{ users_roles : define
-    users |o--o{ cart : tem
-    cart ||--o{ cart_item : contem
-    product ||--o{ cart_item : aparece_em
-    product ||--o{ product_category : pertence
-    category ||--o{ product_category : agrupa
-    users |o--o{ orders : faz
-    orders ||--o{ order_item : contem
-    product |o--o{ order_item : vendido_em
-    orders ||--o{ payments : recebe
-    users ||--o{ payments : paga
-    users |o--o{ payments : decide
-
-    users {
-        int id PK
-        varchar name
-        varchar email UK
-        varchar password "hash BCrypt"
-        boolean ativo
-        datetime data_cadastro
-    }
-    roles {
-        int id PK
-        varchar nome "ROLE_CLIENTE ou ROLE_ADMIN"
-    }
-    users_roles {
-        int users_id PK, FK
-        int roles_id PK, FK
-    }
-    category {
-        int id PK
-        varchar categoria
-        varchar descricao
-        boolean ativo
-    }
-    product {
-        int id PK
-        varchar produto
-        varchar descricao
-        decimal preco
-        int estoque "nunca negativo"
-        boolean ativo
-    }
-    product_category {
-        int product_id PK, FK
-        int category_id PK, FK
-    }
-    cart {
-        int id PK
-        int user_id FK
-        boolean ativo
-    }
-    cart_item {
-        int id PK
-        int cart_id FK
-        int product_id FK
-        int quantidade
-        decimal preco_unitario
-        decimal subtotal
-    }
-    orders {
-        int id PK
-        int users_id FK
-        enum status_pedido
-        decimal subtotal
-        datetime data_cadastro
-    }
-    order_item {
-        int id PK
-        int order_id FK
-        int product_id FK
-        varchar nome_product
-        int quantidade
-        decimal preco_unitario
-        decimal subtotal
-    }
-    payments {
-        int id PK
-        int order_id FK
-        int users_id FK
-        int decidido_por_id FK
-        enum forma_pagamento "PIX, BOLETO ou CARTAO"
-        enum status "PENDENTE, APROVADO ou RECUSADO"
-        decimal valor
-        varchar motivo_recusa
-        datetime data_cadastro
-        datetime data_decisao
-    }
-```
+![Esquema do banco com as 11 tabelas e suas ligações](docs/esquema-banco.svg)
 
 - **`cart_item`:** o mesmo produto não se repete no carrinho (`UNIQUE` em `cart_id` + `product_id`).
 - **`product`:** um `CHECK` no banco impede estoque negativo.
 - **`order_item`:** guarda o nome e o preço do produto no momento da compra.
+- **`payments`:** a forma pode ser `PIX`, `BOLETO` ou `CARTAO`, e o status, `PENDENTE`, `APROVADO` ou `RECUSADO`.
+- **`roles`:** os perfis são `ROLE_CLIENTE` e `ROLE_ADMIN`.
+- **`users`:** a senha é guardada como hash BCrypt.
 
 ### Migrations
 As migrations rodam quando a API sobe, e cada banco tem a sua pasta em `src/main/resources/db/migration`:
