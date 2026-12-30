@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Arquitetura do ShopTech" font-family="Segoe UI, Helvetica, Arial, sans-serif"><defs><marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b949e"/></marker></defs><rect width="1200" height="630" rx="18" fill="#0d1117"/><rect x="30" y="225" width="140" height="90" rx="10" fill="#161b22" stroke="#8b949e" stroke-width="1.6"/>
+<text x="100.0" y="257.0" font-size="15" fill="#e6edf3" font-weight="600" text-anchor="middle">Cliente</text>
+<text x="100.0" y="277.0" font-size="12.5" fill="#9da7b3" font-weight="400" text-anchor="middle">Swagger UI</text>
+<text x="100.0" y="295.0" font-size="12.5" fill="#9da7b3" font-weight="400" text-anchor="middle">ou app HTTP</text>
+<rect x="215" y="60" width="955" height="450" rx="16" fill="none" stroke="#6e7681" stroke-width="1.5" stroke-dasharray="8 6"/>
+<text x="235" y="88" font-size="14" fill="#9da7b3" font-weight="600" text-anchor="start">Docker Compose</text>
+<rect x="240" y="110" width="600" height="375" rx="14" fill="#0f141b" stroke="#3fb950" stroke-width="1.6"/>
+<text x="260" y="138" font-size="15" fill="#e6edf3" font-weight="600" text-anchor="start">API Spring Boot  ·  porta 8080</text>
+<rect x="265" y="175" width="150" height="190" rx="10" fill="#161b22" stroke="#d29922" stroke-width="1.6"/>
+<text x="340.0" y="239.0" font-size="15" fill="#e6edf3" font-weight="600" text-anchor="middle">Segurança</text>
+<text x="340.0" y="259.0" font-size="12.5" fill="#9da7b3" font-weight="400" text-anchor="middle">Limite de login</text>
+<text x="340.0" y="277.0" font-size="12.5" fill="#9da7b3" font-weight="400" text-anchor="middle">(Bucket4j)</text>
+<text x="340.0" y="295.0" font-size="12.5" fill="#9da7b3" font-weight="400" text-anchor="middle">Filtro JWT</text>
+<text x="340.0" y="313.0" font-size="12.5" fill="#9da7b3" font-weight="400" text-anchor="middle">Regras de acesso</text>
+<rect x="455" y="175" width="160" height="80" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="535.0" y="211.0" font-size="15" fill="#e6edf3" font-weight="600" text-anchor="middle">Controllers</text>
+<text x="535.0" y="231.0" font-size="12.5" fill="#9da7b3" font-weight="400" text-anchor="middle">Rotas e validação</text>
+<rect x="455" y="285" width="160" height="80" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="535.0" y="321.0" font-size="15" fill="#e6edf3" font-weight="600" text-anchor="middle">Services</text>
+<text x="535.0" y="341.0" font-size="12.5" fill="#9da7b3" font-weight="400" text-anchor="middle">Regras e transações</text>
+<rect x="655" y="285" width="160" height="80" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="735.0" y="321.0" font-size="15" fill="#e6edf3" font-weight="600" text-anchor="middle">Repositories</text>
+<text x="735.0" y="341.0" font-size="12.5" fill="#9da7b3" font-weight="400" text-anchor="middle">Spring Data JPA</text>
+<rect x="655" y="175" width="160" height="80" rx="10" fill="#161b22" stroke="#bc8cff" stroke-width="1.6"/>
+<text x="735.0" y="211.0" font-size="15" fill="#e6edf3" font-weight="600" text-anchor="middle">Flyway</text>
+<text x="735.0" y="231.0" font-size="12.5" fill="#9da7b3" font-weight="400" text-anchor="middle">Migrations ao subir</text>
+<rect x="265" y="400" width="550" height="60" rx="10" fill="#161b22" stroke="#8b949e" stroke-width="1.6"/>
+<text x="540.0" y="426.0" font-size="15" fill="#e6edf3" font-weight="600" text-anchor="middle">Tratamento de erros</text>
+<text x="540.0" y="446.0" font-size="12.5" fill="#9da7b3" font-weight="400" text-anchor="middle">Respostas de erro em JSON com o status HTTP certo</text>
+<path d="M940 227 v86 a95.0 12 0 0 0 190 0 v-86" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/><ellipse cx="1035.0" cy="227" rx="95.0" ry="12" fill="#21262d" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="1035.0" y="267" font-size="15" fill="#e6edf3" font-weight="600" text-anchor="middle">MySQL 8</text>
+<text x="1035.0" y="287" font-size="12.5" fill="#9da7b3" font-weight="400" text-anchor="middle">padrão · porta 3307</text>
+<path d="M940 387 v86 a95.0 12 0 0 0 190 0 v-86" fill="#161b22" stroke="#bc8cff" stroke-width="1.6" stroke-dasharray="6 5"/><ellipse cx="1035.0" cy="387" rx="95.0" ry="12" fill="#21262d" stroke="#bc8cff" stroke-width="1.6" stroke-dasharray="6 5"/>
+<text x="1035.0" y="427" font-size="15" fill="#e6edf3" font-weight="600" text-anchor="middle">PostgreSQL 17</text>
+<text x="1035.0" y="447" font-size="12.5" fill="#9da7b3" font-weight="400" text-anchor="middle">opcional · porta 5433</text>
+<rect x="940" y="95" width="190" height="70" rx="10" fill="#161b22" stroke="#8b949e" stroke-width="1.6"/>
+<text x="1035.0" y="126.0" font-size="15" fill="#e6edf3" font-weight="600" text-anchor="middle">Adminer</text>
+<text x="1035.0" y="146.0" font-size="12.5" fill="#9da7b3" font-weight="400" text-anchor="middle">porta 8082</text>
+<path d="M170 270 H263" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#s)"/>
+<text x="208" y="215" font-size="12" fill="#e6edf3" font-weight="400" text-anchor="middle"></text>
+<path d="M415 215 H453" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#s)"/>
+<path d="M535 255 V283" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#s)"/>
+<path d="M615 325 H653" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#s)"/>
+<path d="M815 325 H878 V285 H938" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#s)"/>
+<path d="M815 215 H878 V255 H938" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#s)"/>
+<path d="M878 325 V430 H938" fill="none" stroke="#bc8cff" stroke-width="1.8" marker-end="url(#s)" stroke-dasharray="6 5"/>
+<path d="M1035 165 V213" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#s)"/>
+<rect x="215" y="540" width="955" height="60" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.6"/>
+<text x="692.5" y="566.0" font-size="15" fill="#e6edf3" font-weight="600" text-anchor="middle">GitHub Actions</text>
+<text x="692.5" y="586.0" font-size="12.5" fill="#9da7b3" font-weight="400" text-anchor="middle">A cada pull request: roda os testes, constrói a imagem Docker e confere se a API sobe</text>
+<text x="30" y="38" font-size="20" fill="#e6edf3" font-weight="700" text-anchor="start">ShopTech API · Arquitetura</text></svg>
