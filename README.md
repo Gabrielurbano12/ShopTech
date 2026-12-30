@@ -3,6 +3,29 @@
 [![Cobertura](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fgbr1xdev%2FShopTech%2Fbadges%2Fcobertura.json)](https://github.com/gbr1xdev/ShopTech/actions/workflows/ci.yml)
 
 API REST de e-commerce com catálogo, carrinho, pedidos e pagamentos.
+## Arquitetura
+![Desenho da arquitetura do ShopTech](docs/arquitetura.svg)
+
+A API é uma única aplicação Spring Boot dividida em camadas. Toda requisição passa primeiro pela segurança, segue para o controller e chega ao service, onde ficam as regras de negócio.
+
+## Índice
+- [Destaques](#destaques)
+- [Tecnologias](#tecnologias)
+- [Fluxos](#fluxos)
+  - [Compra](#compra)
+  - [Pagamento](#pagamento)
+  - [Status do pedido](#status-do-pedido)
+- [Banco de dados](#banco-de-dados)
+  - [Esquema](#esquema)
+  - [Migrations](#migrations)
+- [Como rodar com Docker](#como-rodar-com-docker-recomendado)
+- [Como rodar sem Docker](#como-rodar-sem-docker-intellij)
+- [Como rodar com PostgreSQL](#como-rodar-com-postgresql-opcional)
+- [Primeiro acesso](#primeiro-acesso)
+- [Principais endpoints](#principais-endpoints)
+- [Segurança](#segurança)
+- [Testes](#testes)
+
 ## Destaques
 - **Estoque sem venda duplicada:** a verificação e a baixa acontecem em um único `UPDATE` condicional. Duas compras simultâneas não levam a mesma unidade.
 - **Compra em transação:** se faltar estoque de um item, o pedido inteiro é desfeito.
@@ -11,19 +34,192 @@ API REST de e-commerce com catálogo, carrinho, pedidos e pagamentos.
 - **CI no GitHub Actions:** cada pull request roda os testes e sobe a aplicação com Docker.
 
 ## Tecnologias
-![Java 25](https://img.shields.io/badge/Java_25-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
-![Spring Security](https://img.shields.io/badge/Spring_Security-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white)
-![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
-![Spring Data JPA](https://img.shields.io/badge/Spring_Data_JPA-59666C?style=for-the-badge&logo=hibernate&logoColor=white)
-![MySQL 8](https://img.shields.io/badge/MySQL_8-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
-![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL_17-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-![Flyway](https://img.shields.io/badge/Flyway-CC0200?style=for-the-badge&logo=flyway&logoColor=white)
-![Maven](https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
-![Swagger](https://img.shields.io/badge/Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)
-![Bucket4j](https://img.shields.io/badge/Bucket4j-4B5563?style=for-the-badge)
+| Área | Tecnologia |
+|---|---|
+| Linguagem | Java 25 |
+| Framework | Spring Boot 4.2 |
+| Segurança | Spring Security, JWT (JJWT) e BCrypt |
+| Limite de requisições no login | Bucket4j |
+| Acesso a dados | Spring Data JPA (Hibernate) |
+| Bancos de dados | MySQL 8 (padrão) e PostgreSQL 17 (opcional) |
+| Migrations | Flyway |
+| Documentação da API | Swagger (springdoc-openapi) |
+| Testes | JUnit, Mockito, H2 e JaCoCo |
+| Build | Maven |
+| Containers | Docker e Docker Compose |
+| CI | GitHub Actions |
+
+## Fluxos
+### Compra
+O pedido nasce do carrinho do usuário autenticado. Tudo acontece em uma única transação.
+
+```mermaid
+sequenceDiagram
+    actor C as Cliente
+    participant A as API
+    participant B as Banco
+
+    C->>A: POST /orders (token JWT)
+    A->>B: Busca o carrinho ativo do usuário
+    loop Cada item, em ordem de id do produto
+        A->>B: UPDATE que só baixa se houver estoque
+    end
+    alt Todos os itens têm estoque
+        A->>B: Salva o pedido e esvazia o carrinho
+        A-->>C: 201 com o pedido CRIADO
+    else Falta estoque de algum item
+        A->>B: Desfaz tudo (rollback)
+        A-->>C: 400 informando o produto
+    end
+```
+
+### Pagamento
+O cliente registra o pagamento e um ADMIN decide. Não há integração com um meio de pagamento real.
+
+```mermaid
+sequenceDiagram
+    actor C as Cliente
+    actor D as ADMIN
+    participant A as API
+    participant B as Banco
+
+    C->>A: POST /payments
+    A->>B: Confere se o pedido é do cliente e está CRIADO
+    A->>B: Salva o pagamento PENDENTE
+    A-->>C: 201 com o pagamento
+    alt Aprovado
+        D->>A: PATCH /payments/{id}/approve
+        A->>B: Pagamento APROVADO e pedido PAGO
+    else Recusado
+        D->>A: PATCH /payments/{id}/refuse
+        A->>B: Pagamento RECUSADO, com o motivo
+        Note over C,A: O pedido continua CRIADO e o cliente pode tentar de novo
+    end
+```
+
+### Status do pedido
+```mermaid
+stateDiagram-v2
+    [*] --> CRIADO: compra
+    CRIADO --> PAGO: pagamento aprovado
+    PAGO --> ENVIADO: ADMIN envia
+    ENVIADO --> ENTREGUE: ADMIN confirma a entrega
+    CRIADO --> CANCELADO: cancelamento
+    PAGO --> CANCELADO: cancelamento
+    ENTREGUE --> [*]
+    CANCELADO --> [*]
+```
+
+Ao cancelar, as unidades voltam para o estoque. Depois de enviado, o pedido não pode mais ser cancelado.
+
+## Banco de dados
+### Esquema
+```mermaid
+erDiagram
+    users ||--o{ users_roles : possui
+    roles ||--o{ users_roles : define
+    users |o--o{ cart : tem
+    cart ||--o{ cart_item : contem
+    product ||--o{ cart_item : aparece_em
+    product ||--o{ product_category : pertence
+    category ||--o{ product_category : agrupa
+    users |o--o{ orders : faz
+    orders ||--o{ order_item : contem
+    product |o--o{ order_item : vendido_em
+    orders ||--o{ payments : recebe
+    users ||--o{ payments : paga
+    users |o--o{ payments : decide
+
+    users {
+        int id PK
+        varchar name
+        varchar email UK
+        varchar password "hash BCrypt"
+        boolean ativo
+        datetime data_cadastro
+    }
+    roles {
+        int id PK
+        varchar nome "ROLE_CLIENTE ou ROLE_ADMIN"
+    }
+    users_roles {
+        int users_id PK, FK
+        int roles_id PK, FK
+    }
+    category {
+        int id PK
+        varchar categoria
+        varchar descricao
+        boolean ativo
+    }
+    product {
+        int id PK
+        varchar produto
+        varchar descricao
+        decimal preco
+        int estoque "nunca negativo"
+        boolean ativo
+    }
+    product_category {
+        int product_id PK, FK
+        int category_id PK, FK
+    }
+    cart {
+        int id PK
+        int user_id FK
+        boolean ativo
+    }
+    cart_item {
+        int id PK
+        int cart_id FK
+        int product_id FK
+        int quantidade
+        decimal preco_unitario
+        decimal subtotal
+    }
+    orders {
+        int id PK
+        int users_id FK
+        enum status_pedido
+        decimal subtotal
+        datetime data_cadastro
+    }
+    order_item {
+        int id PK
+        int order_id FK
+        int product_id FK
+        varchar nome_product
+        int quantidade
+        decimal preco_unitario
+        decimal subtotal
+    }
+    payments {
+        int id PK
+        int order_id FK
+        int users_id FK
+        int decidido_por_id FK
+        enum forma_pagamento "PIX, BOLETO ou CARTAO"
+        enum status "PENDENTE, APROVADO ou RECUSADO"
+        decimal valor
+        varchar motivo_recusa
+        datetime data_cadastro
+        datetime data_decisao
+    }
+```
+
+- **`cart_item`:** o mesmo produto não se repete no carrinho (`UNIQUE` em `cart_id` + `product_id`).
+- **`product`:** um `CHECK` no banco impede estoque negativo.
+- **`order_item`:** guarda o nome e o preço do produto no momento da compra.
+
+### Migrations
+As migrations rodam quando a API sobe, e cada banco tem a sua pasta em `src/main/resources/db/migration`:
+
+| Banco | Pasta | Perfil |
+|---|---|---|
+| MySQL (padrão) | `mysql` | `dev` |
+| PostgreSQL | `postgresql` | `dev,postgres` |
+
+O Flyway escolhe a pasta pelo banco conectado. Uma migration já aplicada não deve ser editada: cada mudança vira um novo arquivo (`V3__...`), criado nas duas pastas.
 
 ## Como rodar com Docker (recomendado)
 Só é preciso ter o [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado e aberto. Não precisa instalar Java, Maven nem MySQL.
@@ -118,16 +314,6 @@ WHERE u.email = 'seu@email.com';
 > No PostgreSQL, retire o `FROM DUAL` do primeiro comando.
 
 Depois, faça login de novo. Produtos novos começam com estoque 0; use `PATCH /product/{id}/estoque` para repor.
-
-## Banco de dados
-As migrations rodam quando a API sobe, e cada banco tem a sua pasta em `src/main/resources/db/migration`:
-
-| Banco | Pasta | Perfil |
-|---|---|---|
-| MySQL (padrão) | `mysql` | `dev` |
-| PostgreSQL | `postgresql` | `dev,postgres` |
-
-O Flyway escolhe a pasta pelo banco conectado. Uma migration já aplicada não deve ser editada: cada mudança vira um novo arquivo (`V3__...`), criado nas duas pastas.
 
 ## Principais endpoints
 | Método | Rota | O que faz | Acesso |
